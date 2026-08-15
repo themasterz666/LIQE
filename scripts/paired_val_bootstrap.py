@@ -19,6 +19,8 @@ def main():
     parser.add_argument('--output', required=True)
     parser.add_argument('--seed', type=int, default=20)
     parser.add_argument('--samples', type=int, default=10000)
+    parser.add_argument('--left-label', default='A1')
+    parser.add_argument('--right-label', default='A2R')
     args = parser.parse_args()
     a1 = pd.read_csv(args.a1_csv)
     a2r = pd.read_csv(args.a2r_csv)
@@ -62,6 +64,8 @@ def main():
     report = {
         'test_accessed': False,
         'test_csv_opened': False,
+        'left_label': args.left_label,
+        'right_label': args.right_label,
         'a1_csv': str(Path(args.a1_csv)),
         'a2r_csv': str(Path(args.a2r_csv)),
         'csv_audit': {
@@ -74,6 +78,7 @@ def main():
         'a1_raw_srocc': a1_srocc,
         'a2r_raw_srocc': a2r_srocc,
         'raw_srocc_difference_a2r_minus_a1': observed,
+        'raw_srocc_difference_right_minus_left': observed,
         'bootstrap': {
             'seed': args.seed,
             'samples': args.samples,

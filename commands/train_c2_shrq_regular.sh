@@ -12,3 +12,10 @@ python train_lac_src.py \
   --c0-report artifacts/phase5_calibrated/c0_calibration_report.json \
   --ce-weight 0.02 --stats-weight 0.001 --device cuda --amp \
   --test-after-selection false
+
+python scripts/paired_val_bootstrap.py \
+  --a1-csv outputs/phase5_calibrated/c1/formal_seed20/SHRQ-Regular/val_predictions_best.csv \
+  --a2r-csv outputs/phase5_calibrated/c2/formal_seed20/SHRQ-Regular/val_predictions_best.csv \
+  --left-label C1 --right-label C2 \
+  --output artifacts/phase5_calibrated/c1_c2_paired_bootstrap.json \
+  --seed 20 --samples 10000
