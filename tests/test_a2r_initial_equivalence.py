@@ -54,3 +54,20 @@ def test_a2r_delta_head_receives_gradient_and_uses_coordinates():
         first['base_joint_logits'], second['base_joint_logits'],
         atol=1e-6, rtol=0)
     assert not torch.allclose(first['delta_logits'], second['delta_logits'])
+
+
+def test_a2r_grid3_initial_joint_logits_match_a1():
+    torch.manual_seed(11)
+    clip_model = FakeCLIP()
+    a1 = MeanPromptDQA('cpu', 'dehaze', clip_model=clip_model).eval()
+    a2r = A2RLIQE('cpu', clip_model=clip_model).eval()
+    images = torch.randn(2, 10, 3, 224, 224)
+    coords = torch.rand(2, 10, 2)
+    with torch.no_grad():
+        a1_output = a1(images, coords)
+        a2r_output = a2r(images, coords)
+    assert a2r_output['joint_logits'].shape == (2, 5, 7)
+    assert torch.allclose(
+        a2r_output['joint_logits'], a1_output['joint_logits'],
+        atol=1e-6, rtol=0)
+    assert a2r_output['delta_logits'].abs().max().item() == 0.0
