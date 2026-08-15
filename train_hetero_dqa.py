@@ -339,6 +339,7 @@ def environment_record(device):
         'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(),
         'cudnn_deterministic': torch.backends.cudnn.deterministic,
         'cudnn_benchmark': torch.backends.cudnn.benchmark,
+        'cublas_workspace_config': os.environ.get('CUBLAS_WORKSPACE_CONFIG'),
         'pip_freeze': freeze,
         'nvidia_smi': gpu,
     }

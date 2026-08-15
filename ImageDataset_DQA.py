@@ -1,3 +1,5 @@
+import hashlib
+import json
 import random
 from pathlib import Path
 
@@ -8,7 +10,7 @@ from PIL import Image, ImageOps
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import functional as TF
 
-from heterogeneous_degradation import heterogeneous_degrade
+from heterogeneous_degradation import apply_fixed_artifact, heterogeneous_degrade
 from heterogeneous_degradation import operations
 
 
@@ -196,6 +198,7 @@ def _seed_worker(worker_id):
     worker_seed = torch.initial_seed() % (2 ** 32)
     np.random.seed(worker_seed)
     random.seed(worker_seed)
+    torch.manual_seed(worker_seed)
 
 
 def set_dqa_dataset(csv_file, img_dir, mos_min, mos_max, grid_size=3,
@@ -226,12 +229,114 @@ def calibration_content_split(csv_file, seed=20, train_fraction=0.8):
     return set(contents[:boundary]), set(contents[boundary:])
 
 
+def _canonical_hash(value):
+    payload = json.dumps(
+        value, ensure_ascii=True, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
+
+
+def _file_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def build_calibration_manifest(csv_file, seed=20, grid_size=2,
+                               train_fraction=0.8,
+                               holdout_instances_per_sample=4):
+    """Create the train-only, fixed-split C0B calibration manifest.
+
+    The training examples intentionally retain stochastic severity/direction
+    per epoch.  The holdout records instead explicitly specify every local
+    operation so selection is independent of worker scheduling or RNG state.
+    """
+    if grid_size != 2:
+        raise ValueError('C0B calibration manifest currently requires grid_size=2')
+    if holdout_instances_per_sample != 4:
+        raise ValueError('C0B fixed holdout requires exactly four instances')
+    csv_file = Path(csv_file).resolve()
+    frame = _read_annotations(csv_file)
+    train_ids, holdout_ids = calibration_content_split(
+        csv_file, seed=seed, train_fraction=train_fraction)
+    train_frame = frame[frame['content_id'].isin(train_ids)].reset_index(drop=True)
+    holdout_frame = frame[frame['content_id'].isin(holdout_ids)].reset_index(drop=True)
+    regions = grid_size * grid_size
+    records = []
+    for base_index, row in holdout_frame.iterrows():
+        for variant in range(holdout_instances_per_sample):
+            severity = 0.25 + 0.25 * variant
+            for region in range(regions):
+                label = (base_index + variant + region) % 7
+                if label == 2:
+                    direction = ('right_to_left' if
+                                 (base_index + variant + region) % 2 else
+                                 'left_to_right')
+                elif label == 4:
+                    direction = f'color_preset_{(base_index + variant + region) % 3}'
+                else:
+                    direction = 'none'
+                records.append({
+                    'base_index': int(base_index),
+                    'variant': int(variant),
+                    'region': int(region),
+                    'image_path': str(row['image_path']),
+                    'content_id': str(row['content_id']),
+                    'operation': int(label),
+                    'label': int(label),
+                    'severity': float(severity),
+                    'direction': direction,
+                })
+    def subset_record(subset):
+        images = subset['image_path'].astype(str).tolist()
+        contents = sorted(subset['content_id'].astype(str).unique().tolist())
+        return {
+            'rows': int(len(subset)),
+            'content_ids': contents,
+            'content_ids_sha256': _canonical_hash(contents),
+            'image_paths_sha256': _canonical_hash(images),
+            'local_classification_instances_per_epoch': int(len(subset) * regions),
+        }
+    labels = [record['label'] for record in records]
+    manifest = {
+        'schema_version': 1,
+        'source_train_csv': {
+            'path': str(csv_file), 'sha256': _file_sha256(csv_file),
+            'rows': int(len(frame)),
+        },
+        'seed': int(seed),
+        'split_method': {
+            'name': 'sorted_content_ids_then_numpy_default_rng_shuffle',
+            'train_fraction': float(train_fraction),
+        },
+        'grid_size': int(grid_size),
+        'regions_per_image': int(regions),
+        'train': subset_record(train_frame),
+        'holdout': subset_record(holdout_frame),
+        'synthetic_train_strategy': {
+            'per_epoch': 'each clean local crop resamples operation, severity, and stochastic direction',
+            'instances_per_clean_image': 1,
+            'local_classification_instances_per_epoch': int(len(train_frame) * regions),
+        },
+        'fixed_holdout': {
+            'instances_per_clean_image': int(holdout_instances_per_sample),
+            'local_classification_instances': int(len(records)),
+            'records': records,
+            'records_sha256': _canonical_hash(records),
+            'label_counts': [int(labels.count(index)) for index in range(7)],
+        },
+    }
+    manifest['manifest_payload_sha256'] = _canonical_hash(manifest)
+    return manifest
+
+
 class LocalCalibrationDataset(Dataset):
     """Synthetic artifact calibration data drawn only from a DQA train split."""
 
     def __init__(self, csv_file, img_dir, mos_min, mos_max, content_ids,
                  grid_size=2, train=True, deterministic=False,
-                 instances_per_sample=1):
+                 instances_per_sample=1, fixed_holdout_records=None):
         self.base = ImageDatasetDQA(
             csv_file, img_dir, mos_min, mos_max, grid_size=grid_size,
             train=train, heterogeneous=False, return_clean_raw=True)
@@ -240,6 +345,14 @@ class LocalCalibrationDataset(Dataset):
         ].reset_index(drop=True)
         self.deterministic = bool(deterministic)
         self.instances_per_sample = int(instances_per_sample)
+        self.fixed_holdout_records = fixed_holdout_records
+        if fixed_holdout_records is not None:
+            if train or not deterministic:
+                raise ValueError('fixed holdout records require deterministic evaluation')
+            expected = len(self.base) * self.instances_per_sample * grid_size * grid_size
+            if len(fixed_holdout_records) != expected:
+                raise ValueError(
+                    f'Fixed holdout record count {len(fixed_holdout_records)} != {expected}')
 
     def __len__(self):
         return len(self.base) * self.instances_per_sample
@@ -255,7 +368,22 @@ class LocalCalibrationDataset(Dataset):
         try:
             sample = self.base[base_index]
             raw_local = sample.pop('I_clean_raw')[1:]
-            if self.deterministic:
+            if self.fixed_holdout_records is not None:
+                offset = index * raw_local.size(0)
+                records = self.fixed_holdout_records[offset:offset + raw_local.size(0)]
+                if any(record['base_index'] != base_index or
+                       record['variant'] != variant or
+                       record['region'] != region
+                       for region, record in enumerate(records)):
+                    raise ValueError('Fixed holdout records do not match dataset order')
+                degraded = torch.stack([
+                    apply_fixed_artifact(
+                        patch, record['label'], record['severity'],
+                        record['direction'])
+                    for patch, record in zip(raw_local, records)])
+                labels = torch.tensor(
+                    [record['label'] for record in records], dtype=torch.long)
+            elif self.deterministic:
                 labels = (torch.arange(raw_local.size(0)) + base_index + variant) % 7
                 severity = 0.25 + 0.25 * variant
                 degraded = torch.stack([
@@ -275,11 +403,13 @@ class LocalCalibrationDataset(Dataset):
 def set_calibration_dataset(csv_file, img_dir, mos_min, mos_max, content_ids,
                             grid_size=2, train=True, deterministic=False,
                             batch_size=8, num_workers=4, seed=20,
-                            pin_memory=False, instances_per_sample=1):
+                            pin_memory=False, instances_per_sample=1,
+                            fixed_holdout_records=None):
     dataset = LocalCalibrationDataset(
         csv_file, img_dir, mos_min, mos_max, content_ids,
         grid_size=grid_size, train=train, deterministic=deterministic,
-        instances_per_sample=instances_per_sample)
+        instances_per_sample=instances_per_sample,
+        fixed_holdout_records=fixed_holdout_records)
     generator = torch.Generator().manual_seed(seed)
     return DataLoader(
         dataset, batch_size=batch_size, shuffle=train, num_workers=num_workers,
