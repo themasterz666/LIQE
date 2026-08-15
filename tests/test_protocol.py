@@ -150,6 +150,53 @@ def test_native_fp16_clip_parameters_disable_grad_scaler(monkeypatch):
     assert called == {'device_type': 'cuda', 'enabled': False}
 
 
+def test_fp32_training_parameters_enable_grad_scaler(monkeypatch):
+    called = {}
+
+    def fake_scaler(device_type, enabled):
+        called['device_type'] = device_type
+        called['enabled'] = enabled
+        return object()
+
+    monkeypatch.setattr(trainer.torch.amp, 'GradScaler', fake_scaler)
+    _, precision = trainer.configure_amp(
+        TinyDQA().float(), torch.device('cuda'), requested_amp=True)
+    assert precision == {
+        'autocast_enabled': True,
+        'grad_scaler_enabled': True,
+        'native_fp16_trainable_parameters': False,
+    }
+    assert called == {'device_type': 'cuda', 'enabled': True}
+
+
+def test_nonfinite_loss_fails_before_history_serialization():
+    class NaNModel(TinyDQA):
+        def forward(self, images, coords):
+            del images, coords
+            return {'quality': self.model.weight.reshape(1).expand(2) * float('nan')}
+
+    model = NaNModel()
+    optimizer = AdamW(model.parameters(), lr=0.01)
+    scaler = torch.amp.GradScaler('cpu', enabled=False)
+    batch = {
+        'I': torch.zeros(2, 5, 3, 4, 4),
+        'coords': torch.zeros(2, 5, 2),
+        'mos': torch.zeros(2),
+    }
+    args = SimpleNamespace(
+        stage='b1', rank_weight=0.15, local_weight=0.25,
+        relation_weight=0.10)
+    with pytest.raises(FloatingPointError, match='Non-finite training loss'):
+        trainer.train_epoch(
+            model, [batch], optimizer, scaler, torch.device('cpu'), args, None)
+
+
+def test_json_writer_sanitizes_nonfinite_values(tmp_path):
+    path = tmp_path / 'safe.json'
+    trainer.write_json(path, {'loss': float('nan'), 'nested': [float('inf')]})
+    assert json.loads(path.read_text()) == {'loss': None, 'nested': [None]}
+
+
 class RecordingStudent(nn.Module):
     def __init__(self):
         super().__init__()

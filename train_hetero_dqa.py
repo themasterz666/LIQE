@@ -125,8 +125,20 @@ def sha256(path):
 
 
 def write_json(path, value):
+    def sanitize(item):
+        if isinstance(item, dict):
+            return {key: sanitize(child) for key, child in item.items()}
+        if isinstance(item, (list, tuple)):
+            return [sanitize(child) for child in item]
+        if isinstance(item, np.generic):
+            return sanitize(item.item())
+        if isinstance(item, float) and not np.isfinite(item):
+            return None
+        return item
+
     Path(path).write_text(
-        json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False) + '\n')
+        json.dumps(sanitize(value), indent=2, ensure_ascii=True,
+                   allow_nan=False) + '\n')
 
 
 def resolve_device(requested):
@@ -168,8 +180,9 @@ def configure_amp(model, device, requested_amp):
     """Use autocast, but never GradScale native FP16 parameter gradients.
 
     OpenAI CLIP converts CUDA weights to FP16. PyTorch GradScaler rejects
-    unscaling FP16 gradients (``Attempting to unscale FP16 gradients``), while
-    unscaled AdamW is valid for the small learning rates used here.
+    unscaling FP16 gradients (``Attempting to unscale FP16 gradients``). The
+    training path converts the student to FP32 before calling this helper;
+    the native-FP16 branch remains a safe fallback for inference-only callers.
     """
     autocast_enabled = bool(requested_amp and device.type == 'cuda')
     native_fp16_trainable = any(
@@ -259,6 +272,12 @@ def train_epoch(model, loader, optimizer, scaler, device, args, teacher):
                 loss, loss_items = criterion(
                     clean_output, target, hetero_output,
                     batch['artifact_label'].to(device), teacher_affinity)
+        if not torch.isfinite(loss):
+            diagnostics = {
+                key: float(value) for key, value in loss_items.items()}
+            raise FloatingPointError(
+                f'Non-finite training loss at stage={args.stage}: '
+                f'{diagnostics}')
         scaler.scale(loss).backward()
         scaler.step(optimizer)
         scaler.update()
@@ -421,6 +440,10 @@ def run_training(args, device):
         f'val={len(val_loader.dataset)}; test not accessed')
 
     model = build_model(args.stage, device, args.liqe_ckpt).to(device)
+    if device.type == 'cuda':
+        # FP32 optimizer parameters keep AdamW moments/epsilon numerically
+        # stable; autocast below still provides mixed-precision execution.
+        model.float()
     teacher = None
     if args.stage == 'full':
         teacher = HeteroLIQE(device, args.teacher_ckpt).to(device)
