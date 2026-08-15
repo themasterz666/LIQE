@@ -115,7 +115,7 @@ def _normalize(views):
 
 class ImageDatasetDQA(Dataset):
     def __init__(self, csv_file, img_dir, mos_min, mos_max, grid_size=3,
-                 train=False, heterogeneous=False):
+                 train=False, heterogeneous=False, return_clean_raw=False):
         if grid_size not in (2, 3):
             raise ValueError('grid_size must be 2 or 3')
         if mos_max <= mos_min:
@@ -130,6 +130,7 @@ class ImageDatasetDQA(Dataset):
         self.grid_size = grid_size
         self.train = bool(train)
         self.heterogeneous = bool(heterogeneous)
+        self.return_clean_raw = bool(return_clean_raw)
 
     def __len__(self):
         return len(self.data)
@@ -179,6 +180,8 @@ class ImageDatasetDQA(Dataset):
             'algorithm_id': str(row['algorithm_id']),
             'dataset': str(row['dataset']),
         }
+        if self.return_clean_raw:
+            sample['I_clean_raw'] = clean
         if self.train and self.heterogeneous:
             degraded, labels = heterogeneous_degrade(clean[1:])
             sample['I_hetero'] = _normalize(
@@ -211,3 +214,61 @@ def set_dqa_dataset(csv_file, img_dir, mos_min, mos_max, grid_size=3,
 
 # Backward-compatible import name for experiment scripts.
 ImageDataset_DQA = ImageDatasetDQA
+
+
+def calibration_content_split(csv_file, seed=20, train_fraction=0.8):
+    frame = _read_annotations(csv_file)
+    contents = sorted(frame['content_id'].unique().tolist())
+    generator = np.random.default_rng(seed)
+    generator.shuffle(contents)
+    boundary = max(1, min(len(contents) - 1, int(len(contents) * train_fraction)))
+    return set(contents[:boundary]), set(contents[boundary:])
+
+
+class LocalCalibrationDataset(Dataset):
+    """Synthetic artifact calibration data drawn only from a DQA train split."""
+
+    def __init__(self, csv_file, img_dir, mos_min, mos_max, content_ids,
+                 grid_size=2, train=True, deterministic=False):
+        self.base = ImageDatasetDQA(
+            csv_file, img_dir, mos_min, mos_max, grid_size=grid_size,
+            train=train, heterogeneous=False, return_clean_raw=True)
+        self.base.data = self.base.data[
+            self.base.data['content_id'].isin({str(value) for value in content_ids})
+        ].reset_index(drop=True)
+        self.deterministic = bool(deterministic)
+
+    def __len__(self):
+        return len(self.base)
+
+    def __getitem__(self, index):
+        if self.deterministic:
+            random_state = random.getstate()
+            torch_state = torch.random.get_rng_state()
+            random.seed(index)
+            torch.manual_seed(index)
+        try:
+            sample = self.base[index]
+            raw_local = sample.pop('I_clean_raw')[1:]
+            degraded, labels = heterogeneous_degrade(raw_local)
+            sample['local_views'] = _normalize(degraded)
+            sample['artifact_label'] = labels.long()
+            return sample
+        finally:
+            if self.deterministic:
+                random.setstate(random_state)
+                torch.random.set_rng_state(torch_state)
+
+
+def set_calibration_dataset(csv_file, img_dir, mos_min, mos_max, content_ids,
+                            grid_size=2, train=True, deterministic=False,
+                            batch_size=8, num_workers=4, seed=20,
+                            pin_memory=False):
+    dataset = LocalCalibrationDataset(
+        csv_file, img_dir, mos_min, mos_max, content_ids,
+        grid_size=grid_size, train=train, deterministic=deterministic)
+    generator = torch.Generator().manual_seed(seed)
+    return DataLoader(
+        dataset, batch_size=batch_size, shuffle=train, num_workers=num_workers,
+        pin_memory=pin_memory, worker_init_fn=_seed_worker, generator=generator,
+        persistent_workers=num_workers > 0)

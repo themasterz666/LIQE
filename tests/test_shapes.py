@@ -26,7 +26,10 @@ class FakeCLIP(nn.Module):
 
     def encode_image(self, images):
         pooled = images.mean(dim=(-2, -1))
-        return self.image_projection(pooled)
+        feature = self.image_projection(pooled)
+        for block in self.visual.transformer.resblocks:
+            feature = block(feature)
+        return self.visual.ln_post(feature) @ self.visual.proj
 
     def encode_text(self, tokens):
         embedded = self.token_embedding(tokens).mean(dim=1)
