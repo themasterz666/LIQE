@@ -116,7 +116,8 @@ def main():
         'test_accessed': False, 'content_split': {'train': sorted(train_ids),
         'holdout': sorted(holdout_ids), 'disjoint': not bool(train_ids & holdout_ids)},
         'instances': {'train': len(train_loader.dataset), 'holdout': len(holdout_loader.dataset),
-        'holdout_instances_per_clean_sample': 4},
+        'holdout_instances_per_clean_sample': 4,
+        'holdout_label_counts': torch.bincount(label.flatten(), minlength=7).tolist()},
         'history': history, 'best_epoch': state['epoch'], 'best': best_record,
         'temperature': float(calibrator.temperature().detach()),
         'prototype_delta_norm': prototype_delta,
@@ -125,6 +126,8 @@ def main():
         'max_abs_logit_change': float((first_cal-first_raw).abs().max()),
         'mean_abs_logit_change_ratio': float((first_cal-first_raw).abs().mean()/first_raw.abs().mean()),
         'top1_changed_count': int((first_cal.argmax(-1) != first_raw.argmax(-1)).sum()),
+        'old_additive_c0': json.loads(Path(
+            'artifacts/phase5_calibrated/c0_failure_audit.json').read_text())['holdout'],
         'gate_passed': bool(best_record['macro_accuracy_gain'] >= .05 and
             all(x not in (None, 0.0) for x in best_record['c0b_per_class_accuracy'])),
         'environment': environment_record(device), 'checkpoint_sha256': sha256(output/'best.pt'),
