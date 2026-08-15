@@ -6,6 +6,9 @@ import random
 import subprocess
 from pathlib import Path
 
+# Must be set before any CUDA context is initialized for deterministic CuBLAS.
+os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+
 import numpy as np
 import pandas as pd
 import torch
@@ -100,7 +103,10 @@ def set_seed(seed):
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    torch.use_deterministic_algorithms(True, warn_only=True)
+        torch.backends.cuda.enable_flash_sdp(False)
+        torch.backends.cuda.enable_mem_efficient_sdp(False)
+        torch.backends.cuda.enable_math_sdp(True)
+    torch.use_deterministic_algorithms(True)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
@@ -156,6 +162,26 @@ def optimizer_for(model, args):
     if not groups:
         raise RuntimeError('No trainable parameters after freezing')
     return AdamW(groups, weight_decay=1e-3)
+
+
+def configure_amp(model, device, requested_amp):
+    """Use autocast, but never GradScale native FP16 parameter gradients.
+
+    OpenAI CLIP converts CUDA weights to FP16. PyTorch GradScaler rejects
+    unscaling FP16 gradients (``Attempting to unscale FP16 gradients``), while
+    unscaled AdamW is valid for the small learning rates used here.
+    """
+    autocast_enabled = bool(requested_amp and device.type == 'cuda')
+    native_fp16_trainable = any(
+        parameter.requires_grad and parameter.dtype == torch.float16
+        for parameter in model.parameters())
+    grad_scaler_enabled = autocast_enabled and not native_fp16_trainable
+    scaler = torch.amp.GradScaler(device.type, enabled=grad_scaler_enabled)
+    return scaler, {
+        'autocast_enabled': autocast_enabled,
+        'grad_scaler_enabled': grad_scaler_enabled,
+        'native_fp16_trainable_parameters': native_fp16_trainable,
+    }
 
 
 def raw_prediction(normalized, normalization):
@@ -402,8 +428,8 @@ def run_training(args, device):
             parameter.requires_grad = False
     optimizer = optimizer_for(model, args)
     scheduler = CosineAnnealingLR(optimizer, T_max=max(1, args.epochs))
-    scaler = torch.amp.GradScaler(
-        device.type, enabled=bool(args.amp and device.type == 'cuda'))
+    scaler, precision = configure_amp(model, device, args.amp)
+    print('precision:', json.dumps(precision, sort_keys=True))
     start_epoch, best_srocc, history = 0, -float('inf'), []
     if args.resume:
         restored = restore_training_state(
@@ -446,6 +472,7 @@ def run_training(args, device):
     print(json.dumps({
         'training_complete': True,
         'test_accessed': False,
+        'precision': precision,
         'best_val_raw_srocc': (
             best_srocc if np.isfinite(best_srocc) else None),
     }))

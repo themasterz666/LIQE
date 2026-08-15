@@ -126,6 +126,30 @@ def test_resume_restores_epoch_optimizer_scheduler_and_best(tmp_path):
         assert torch.equal(expected, actual)
 
 
+def test_native_fp16_clip_parameters_disable_grad_scaler(monkeypatch):
+    model = TinyDQA().half()
+    called = {}
+
+    class DummyScaler:
+        pass
+
+    def fake_scaler(device_type, enabled):
+        called['device_type'] = device_type
+        called['enabled'] = enabled
+        return DummyScaler()
+
+    monkeypatch.setattr(trainer.torch.amp, 'GradScaler', fake_scaler)
+    scaler, precision = trainer.configure_amp(
+        model, torch.device('cuda'), requested_amp=True)
+    assert isinstance(scaler, DummyScaler)
+    assert precision == {
+        'autocast_enabled': True,
+        'grad_scaler_enabled': False,
+        'native_fp16_trainable_parameters': True,
+    }
+    assert called == {'device_type': 'cuda', 'enabled': False}
+
+
 class RecordingStudent(nn.Module):
     def __init__(self):
         super().__init__()
