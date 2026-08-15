@@ -1,0 +1,195 @@
+{
+  "audit_scope": {
+    "test_csv_opened_in_this_phase": false,
+    "test_dataset_or_loader_constructed_in_this_phase": false,
+    "test_inference_run_in_this_phase": false,
+    "test_csv_path_recorded_from_pre-freeze_capture": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_test.csv"
+  },
+  "csv": {
+    "train": {
+      "path": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv",
+      "rows": 288,
+      "header": [
+        "image_path",
+        "mos",
+        "content_id",
+        "algorithm_id",
+        "dataset"
+      ]
+    },
+    "val": {
+      "path": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_val.csv",
+      "rows": 32,
+      "header": [
+        "image_path",
+        "mos",
+        "content_id",
+        "algorithm_id",
+        "dataset"
+      ]
+    },
+    "test": {
+      "path": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_test.csv",
+      "rows": 40,
+      "header": [
+        "image_path",
+        "mos",
+        "content_id",
+        "algorithm_id",
+        "dataset"
+      ],
+      "evidence": "Captured in the prior read-only smoke setup before this test-freeze phase; not reopened in this phase."
+    },
+    "image_root": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular"
+  },
+  "normalization": {
+    "train_mos_min": 13.218525872410618,
+    "train_mos_max": 79.30601122406604,
+    "stage_normalization_files": {
+      "b1": {
+        "path": "/home/ubuntu/Zsw/My/LIQE_SHD_CLIP_DQA/artifacts/cpu_smoke_test_exposed/first_round/b1/smoke_1ep/seed_20/SHRQ-Regular/normalization.json",
+        "value": {
+          "mos_min": 13.218525872410618,
+          "mos_max": 79.30601122406604,
+          "source": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv"
+        }
+      },
+      "a1": {
+        "path": "/home/ubuntu/Zsw/My/LIQE_SHD_CLIP_DQA/artifacts/cpu_smoke_test_exposed/first_round/a1/smoke_1ep/seed_20/SHRQ-Regular/normalization.json",
+        "value": {
+          "mos_min": 13.218525872410618,
+          "mos_max": 79.30601122406604,
+          "source": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv"
+        }
+      },
+      "a2": {
+        "path": "/home/ubuntu/Zsw/My/LIQE_SHD_CLIP_DQA/artifacts/cpu_smoke_test_exposed/first_round/a2/smoke_1ep/seed_20/SHRQ-Regular/normalization.json",
+        "value": {
+          "mos_min": 13.218525872410618,
+          "mos_max": 79.30601122406604,
+          "source": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv"
+        }
+      }
+    },
+    "val_uses_train_range": true,
+    "test_after_selection_loads_best_parent_normalization": true
+  },
+  "dataset": {
+    "val_deterministic_I": true,
+    "val_deterministic_coords": true,
+    "grid_2_I_shape": [
+      1,
+      5,
+      3,
+      224,
+      224
+    ],
+    "grid_2_coords_shape": [
+      1,
+      5,
+      2
+    ],
+    "grid_3_I_shape": [
+      1,
+      10,
+      3,
+      224,
+      224
+    ],
+    "grid_3_coords_shape": [
+      1,
+      10,
+      2
+    ]
+  },
+  "nr_dqa_metadata": {
+    "hetero_forward_signature": [
+      "self",
+      "x",
+      "coords"
+    ],
+    "mean_forward_signature": [
+      "self",
+      "x",
+      "coords"
+    ],
+    "metadata_not_forwarded": {
+      "passed": true,
+      "regression_test": "test_metadata_is_not_forwarded_to_model"
+    }
+  },
+  "stage_protocol": {
+    "b1_general_prompt_mean_baseline": true,
+    "a1_dehaze_prompt_mean_baseline": true,
+    "a2_uses_heterogeneous_aggregator": true,
+    "heterogeneous_train_data_only_full": true,
+    "full_clean_mos_and_teacher_clean_input": true,
+    "I_hetero_excluded_from_huber_and_ranking": {
+      "passed": true,
+      "regression_test": "test_full_uses_clean_for_mos_and_teacher_hetero_for_student"
+    },
+    "teacher_parameters_frozen": true,
+    "teacher_forward_has_no_grad": true
+  },
+  "metrics_protocol": {
+    "raw_rank_before_logistic_fit": true,
+    "logistic_only_plcc_rmse": true,
+    "fallback_does_not_modify_raw_rank": true
+  },
+  "evaluation_protocol": {
+    "evaluate_has_no_backward": true,
+    "evaluate_has_no_optimizer": true,
+    "evaluate_has_no_train_val_csv_arguments": true,
+    "normalization_is_read_only": true
+  },
+  "training_test_isolation": {
+    "default_value": false,
+    "default_training_has_no_test_csv_reads": true,
+    "test_mode_requires_explicit_best_checkpoint": true,
+    "test_mode_loads_frozen_best_only": true,
+    "test_metrics_include_provenance_counts": true
+  },
+  "checkpoint_loading": {
+    "official_liqe": {
+      "checkpoint_state_keys": 302,
+      "clip_model_state_keys": 302,
+      "exact_302_of_302": true
+    },
+    "custom_a2_best": {
+      "checkpoint_state_keys": 328,
+      "model_state_keys": 328,
+      "aggregator_keys_present": true,
+      "score_head_keys_present": true,
+      "exact_full_match": true
+    },
+    "full_checkpoint_missing_head_rejected": {
+      "passed": true,
+      "regression_test": "test_full_checkpoint_missing_head_key_is_rejected"
+    },
+    "resume_smoke_record": {
+      "resume_checkpoint": "outputs/first_round/a2/smoke_1ep/seed_20/SHRQ-Regular/last.pt",
+      "restored_epoch": 0,
+      "restored_best_val_raw_srocc": 0.7694281524926685,
+      "additional_training_epochs": 0,
+      "test_raw_srocc_after_restore": 0.777673545966229,
+      "matched_original_test_metrics": true
+    },
+    "resume_state_restoration": {
+      "epoch_restored": true,
+      "optimizer_restored": true,
+      "scheduler_restored": true,
+      "best_val_srocc_restored": true,
+      "regression_test": "test_resume_restores_epoch_optimizer_scheduler_and_best"
+    }
+  },
+  "regression_tests": [
+    "test_default_training_does_not_access_test_csv",
+    "test_resume_restores_epoch_optimizer_scheduler_and_best",
+    "test_full_uses_clean_for_mos_and_teacher_hetero_for_student",
+    "test_metadata_is_not_forwarded_to_model",
+    "test_stage_models_have_expected_prompt_and_aggregation",
+    "test_raw_rank_metrics_do_not_depend_on_logistic_fit",
+    "test_evaluate_script_has_no_training_or_split_selection_code",
+    "test_full_checkpoint_missing_head_key_is_rejected"
+  ]
+}

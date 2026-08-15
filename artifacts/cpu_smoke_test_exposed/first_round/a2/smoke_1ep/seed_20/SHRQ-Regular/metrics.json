@@ -1,0 +1,15 @@
+{
+  "raw_srocc": 0.777673545966229,
+  "raw_krocc": 0.576923076923077,
+  "raw_plcc": 0.8656701108692331,
+  "raw_rmse": 7.9472978134564976,
+  "logistic_plcc": 0.8656701108692331,
+  "logistic_rmse": 7.9472978134564976,
+  "logistic_fit_method": "raw_prediction_fallback",
+  "logistic_fit_fallback": "RuntimeError: Optimal parameters not found: Number of calls to function has reached maxfev = 50000.",
+  "n": 40,
+  "best_epoch": 0,
+  "best_val_raw_srocc": 0.7694281524926685,
+  "checkpoint": "outputs/first_round/a2/smoke_1ep/seed_20/SHRQ-Regular/best.pt",
+  "checkpoint_sha256": "a5577143f0109205bbc2052738aaacb168243099ab69d8af4cb816294cbdd3e8"
+}

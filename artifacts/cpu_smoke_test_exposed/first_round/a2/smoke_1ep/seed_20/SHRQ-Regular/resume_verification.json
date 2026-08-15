@@ -1,0 +1,8 @@
+{
+  "resume_checkpoint": "outputs/first_round/a2/smoke_1ep/seed_20/SHRQ-Regular/last.pt",
+  "restored_epoch": 0,
+  "restored_best_val_raw_srocc": 0.7694281524926685,
+  "additional_training_epochs": 0,
+  "test_raw_srocc_after_restore": 0.777673545966229,
+  "matched_original_test_metrics": true
+}

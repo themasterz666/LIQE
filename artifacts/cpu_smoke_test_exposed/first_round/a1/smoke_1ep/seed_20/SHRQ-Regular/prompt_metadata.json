@@ -1,0 +1,759 @@
+{
+  "quality_levels": [
+    "bad",
+    "poor",
+    "fair",
+    "good",
+    "excellent"
+  ],
+  "artifacts": [
+    "natural appearance and clear visibility",
+    "residual haze and low visibility",
+    "spatially uneven residual haze",
+    "halo or ringing artifacts near edges",
+    "an unnatural color cast",
+    "over-enhancement and excessive contrast",
+    "over-smoothing and loss of fine details"
+  ],
+  "joint_tensor_order": [
+    "quality",
+    "artifact",
+    "template"
+  ],
+  "artifact_tensor_order": [
+    "artifact",
+    "template"
+  ],
+  "joint_prompts": [
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with natural appearance and clear visibility, which is of bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing natural appearance and clear visibility and bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with residual haze and low visibility, which is of bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing residual haze and low visibility and bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with spatially uneven residual haze, which is of bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing spatially uneven residual haze and bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with halo or ringing artifacts near edges, which is of bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing halo or ringing artifacts near edges and bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with an unnatural color cast, which is of bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing an unnatural color cast and bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-enhancement and excessive contrast, which is of bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-enhancement and excessive contrast and bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-smoothing and loss of fine details, which is of bad quality"
+    },
+    {
+      "quality_index": 0,
+      "quality": "bad",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-smoothing and loss of fine details and bad quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with natural appearance and clear visibility, which is of poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing natural appearance and clear visibility and poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with residual haze and low visibility, which is of poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing residual haze and low visibility and poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with spatially uneven residual haze, which is of poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing spatially uneven residual haze and poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with halo or ringing artifacts near edges, which is of poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing halo or ringing artifacts near edges and poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with an unnatural color cast, which is of poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing an unnatural color cast and poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-enhancement and excessive contrast, which is of poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-enhancement and excessive contrast and poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-smoothing and loss of fine details, which is of poor quality"
+    },
+    {
+      "quality_index": 1,
+      "quality": "poor",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-smoothing and loss of fine details and poor quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with natural appearance and clear visibility, which is of fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing natural appearance and clear visibility and fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with residual haze and low visibility, which is of fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing residual haze and low visibility and fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with spatially uneven residual haze, which is of fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing spatially uneven residual haze and fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with halo or ringing artifacts near edges, which is of fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing halo or ringing artifacts near edges and fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with an unnatural color cast, which is of fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing an unnatural color cast and fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-enhancement and excessive contrast, which is of fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-enhancement and excessive contrast and fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-smoothing and loss of fine details, which is of fair quality"
+    },
+    {
+      "quality_index": 2,
+      "quality": "fair",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-smoothing and loss of fine details and fair quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with natural appearance and clear visibility, which is of good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing natural appearance and clear visibility and good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with residual haze and low visibility, which is of good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing residual haze and low visibility and good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with spatially uneven residual haze, which is of good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing spatially uneven residual haze and good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with halo or ringing artifacts near edges, which is of good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing halo or ringing artifacts near edges and good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with an unnatural color cast, which is of good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing an unnatural color cast and good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-enhancement and excessive contrast, which is of good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-enhancement and excessive contrast and good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-smoothing and loss of fine details, which is of good quality"
+    },
+    {
+      "quality_index": 3,
+      "quality": "good",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-smoothing and loss of fine details and good quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with natural appearance and clear visibility, which is of excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing natural appearance and clear visibility and excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with residual haze and low visibility, which is of excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing residual haze and low visibility and excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with spatially uneven residual haze, which is of excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing spatially uneven residual haze and excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with halo or ringing artifacts near edges, which is of excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing halo or ringing artifacts near edges and excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with an unnatural color cast, which is of excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing an unnatural color cast and excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-enhancement and excessive contrast, which is of excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-enhancement and excessive contrast and excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}, which is of {quality} quality",
+      "text": "a dehazed photo with over-smoothing and loss of fine details, which is of excellent quality"
+    },
+    {
+      "quality_index": 4,
+      "quality": "excellent",
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 1,
+      "template": "a restored haze-free image showing {artifact} and {quality} quality",
+      "text": "a restored haze-free image showing over-smoothing and loss of fine details and excellent quality"
+    }
+  ],
+  "artifact_prompts": [
+    {
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}",
+      "text": "a dehazed photo with natural appearance and clear visibility"
+    },
+    {
+      "artifact_index": 0,
+      "artifact": "natural appearance and clear visibility",
+      "template_index": 1,
+      "template": "a restored image showing {artifact}",
+      "text": "a restored image showing natural appearance and clear visibility"
+    },
+    {
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}",
+      "text": "a dehazed photo with residual haze and low visibility"
+    },
+    {
+      "artifact_index": 1,
+      "artifact": "residual haze and low visibility",
+      "template_index": 1,
+      "template": "a restored image showing {artifact}",
+      "text": "a restored image showing residual haze and low visibility"
+    },
+    {
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}",
+      "text": "a dehazed photo with spatially uneven residual haze"
+    },
+    {
+      "artifact_index": 2,
+      "artifact": "spatially uneven residual haze",
+      "template_index": 1,
+      "template": "a restored image showing {artifact}",
+      "text": "a restored image showing spatially uneven residual haze"
+    },
+    {
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}",
+      "text": "a dehazed photo with halo or ringing artifacts near edges"
+    },
+    {
+      "artifact_index": 3,
+      "artifact": "halo or ringing artifacts near edges",
+      "template_index": 1,
+      "template": "a restored image showing {artifact}",
+      "text": "a restored image showing halo or ringing artifacts near edges"
+    },
+    {
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}",
+      "text": "a dehazed photo with an unnatural color cast"
+    },
+    {
+      "artifact_index": 4,
+      "artifact": "an unnatural color cast",
+      "template_index": 1,
+      "template": "a restored image showing {artifact}",
+      "text": "a restored image showing an unnatural color cast"
+    },
+    {
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}",
+      "text": "a dehazed photo with over-enhancement and excessive contrast"
+    },
+    {
+      "artifact_index": 5,
+      "artifact": "over-enhancement and excessive contrast",
+      "template_index": 1,
+      "template": "a restored image showing {artifact}",
+      "text": "a restored image showing over-enhancement and excessive contrast"
+    },
+    {
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 0,
+      "template": "a dehazed photo with {artifact}",
+      "text": "a dehazed photo with over-smoothing and loss of fine details"
+    },
+    {
+      "artifact_index": 6,
+      "artifact": "over-smoothing and loss of fine details",
+      "template_index": 1,
+      "template": "a restored image showing {artifact}",
+      "text": "a restored image showing over-smoothing and loss of fine details"
+    }
+  ]
+}

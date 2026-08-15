@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "train": 288,
+    "val": 32,
+    "test": 40
+  },
+  "intersections": {
+    "train_val": {
+      "image_path": 0,
+      "content_id": 0
+    },
+    "train_test": {
+      "image_path": 0,
+      "content_id": 0
+    },
+    "val_test": {
+      "image_path": 0,
+      "content_id": 0
+    }
+  }
+}

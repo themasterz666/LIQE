@@ -1,0 +1,10 @@
+{
+  "liqe_ckpt": {
+    "path": "weights/LIQE.pt",
+    "sha256": "66526600218226c4bc34d4c06d11e47f0e71f910248fa103d39f9c8f46c63b82"
+  },
+  "teacher_ckpt": {
+    "path": null,
+    "sha256": null
+  }
+}

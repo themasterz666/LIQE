@@ -1,0 +1,15 @@
+{
+  "raw_srocc": 0.39099437148217636,
+  "raw_krocc": 0.26666666666666666,
+  "raw_plcc": 0.5721088175019011,
+  "raw_rmse": 10.71126898599954,
+  "logistic_plcc": 0.6288842915753838,
+  "logistic_rmse": 10.066559228846318,
+  "logistic_fit_method": "five_parameter_logistic_scipy_curve_fit",
+  "logistic_fit_fallback": null,
+  "n": 40,
+  "best_epoch": 0,
+  "best_val_raw_srocc": 0.8438416422287388,
+  "checkpoint": "outputs/first_round/a1/smoke_1ep/seed_20/SHRQ-Regular/best.pt",
+  "checkpoint_sha256": "ff5424b4e3a3d56948633a25dd16416987d5722dee7b6c0973de6ae054090943"
+}

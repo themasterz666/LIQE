@@ -1,0 +1,38 @@
+{
+  "counts": {
+    "train": 288,
+    "val": 32,
+    "test": 40
+  },
+  "duplicates": {
+    "train": {
+      "image_path": 0,
+      "content_id_rows": 252
+    },
+    "val": {
+      "image_path": 0,
+      "content_id_rows": 28
+    },
+    "test": {
+      "image_path": 0,
+      "content_id_rows": 35
+    }
+  },
+  "intersections": {
+    "train_val": {
+      "image_path": [],
+      "content_id": []
+    },
+    "train_test": {
+      "image_path": [],
+      "content_id": []
+    },
+    "val_test": {
+      "image_path": [],
+      "content_id": []
+    }
+  },
+  "missing": [],
+  "decode_errors": [],
+  "passed": true
+}

@@ -1,0 +1,14 @@
+{
+  "raw_srocc": 0.2433395872420263,
+  "raw_krocc": 0.1717948717948718,
+  "raw_plcc": 0.36253674227553856,
+  "raw_rmse": 16.220593762065466,
+  "logistic_plcc": 0.5084856104727664,
+  "logistic_rmse": 11.14859068763522,
+  "logistic_fit_method": "five_parameter_logistic_scipy_curve_fit",
+  "logistic_fit_fallback": null,
+  "n": 40,
+  "stage": "b1",
+  "checkpoint": "/home/ubuntu/Zsw/My/LIQE_SHD_CLIP_DQA/weights/LIQE.pt",
+  "checkpoint_sha256": "66526600218226c4bc34d4c06d11e47f0e71f910248fa103d39f9c8f46c63b82"
+}

@@ -1,0 +1,12 @@
+{
+  "quality_levels": [
+    "bad",
+    "poor",
+    "fair",
+    "good",
+    "perfect"
+  ],
+  "templates": [
+    "a photo with {quality} quality"
+  ]
+}
