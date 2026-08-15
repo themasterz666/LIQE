@@ -9,3 +9,6 @@ __pycache__/
 *.ckpt
 tensorboard/
 runs/
+/artifacts/formal_selection_handoff_*/
+/artifacts/*.tar.gz
+/artifacts/*.tar.gz.sha256

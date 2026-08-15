@@ -19,7 +19,7 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
 
 from DQA_Loss import HeteroDQALoss
-from HeteroLIQE import HeteroLIQE, MeanPromptDQA
+from HeteroLIQE import A2RLIQE, HeteroLIQE, MeanPromptDQA
 from ImageDataset_DQA import set_dqa_dataset
 from dehaze_prompts import get_prompt_metadata
 from dqa_metrics import compute_dqa_metrics
@@ -53,7 +53,7 @@ def parse_args(argv=None):
     parser.add_argument('--test-csv')
     parser.add_argument('--image-root')
     parser.add_argument('--dataset')
-    parser.add_argument('--stage', choices=('b1', 'a1', 'a2', 'full'))
+    parser.add_argument('--stage', choices=('b1', 'a1', 'a2', 'a2r', 'full'))
     parser.add_argument('--seed', type=int, default=20)
     parser.add_argument('--run-name', default='default')
     parser.add_argument('--output-root', default='outputs/hetero_dqa')
@@ -153,6 +153,8 @@ def build_model(stage, device, checkpoint):
         model = MeanPromptDQA(device, 'general', checkpoint)
     elif stage == 'a1':
         model = MeanPromptDQA(device, 'dehaze', checkpoint)
+    elif stage == 'a2r':
+        model = A2RLIQE(device, checkpoint)
     else:
         model = HeteroLIQE(device, checkpoint)
     model.freeze_backbone(last_n_blocks=3)
@@ -259,7 +261,7 @@ def train_epoch(model, loader, optimizer, scaler, device, args, teacher):
         with torch.amp.autocast(
                 device_type=device.type, enabled=amp_enabled):
             clean_output = model(images, coords)
-            if args.stage in ('b1', 'a1'):
+            if args.stage in ('b1', 'a1', 'a2r'):
                 loss = F.smooth_l1_loss(clean_output['quality'], target)
                 loss_items = {'total': loss.detach(), 'mos': loss.detach()}
             elif args.stage == 'a2':
@@ -357,7 +359,7 @@ def run_test_after_selection(args, device):
         best_path, map_location=device, weights_only=False)
     checkpoint_config = checkpoint.get('config', {})
     stage = args.stage or checkpoint_config.get('stage')
-    if stage not in ('b1', 'a1', 'a2', 'full'):
+    if stage not in ('b1', 'a1', 'a2', 'a2r', 'full'):
         raise ValueError('Cannot infer stage from the selected checkpoint')
     normalization_path = best_path.parent / 'normalization.json'
     if not normalization_path.is_file():

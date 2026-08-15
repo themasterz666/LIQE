@@ -256,6 +256,152 @@ class HeteroLIQE(nn.Module):
         }
 
 
+class ResidualSpatialHeterogeneousAggregator(nn.Module):
+    """Predict a zero-initialized residual over A1 joint prompt logits."""
+
+    def __init__(self, feature_dim, quality_count, artifact_count):
+        super(ResidualSpatialHeterogeneousAggregator, self).__init__()
+        hidden_dim = 256
+        self.visual_proj = nn.Linear(feature_dim, hidden_dim)
+        self.prompt_proj = nn.Linear(feature_dim, hidden_dim)
+        self.position_proj = nn.Sequential(
+            nn.Linear(2, 32),
+            nn.ReLU(inplace=True),
+            nn.Linear(32, hidden_dim),
+        )
+        self.importance = nn.Sequential(
+            nn.LayerNorm(hidden_dim),
+            nn.Linear(hidden_dim, 64),
+            nn.ReLU(inplace=True),
+            nn.Linear(64, 1),
+        )
+        self.delta_head = nn.Sequential(
+            nn.LayerNorm(feature_dim * 2 + 2),
+            nn.Linear(feature_dim * 2 + 2, hidden_dim),
+            nn.GELU(),
+            nn.Linear(hidden_dim, quality_count * artifact_count),
+        )
+        # This makes A2R exactly A1 at initialization: delta logits are zero.
+        self.delta_head[-1].weight.data.zero_()
+        self.delta_head[-1].bias.data.zero_()
+
+    def forward(self, local_features, prompt_context, coords):
+        tokens = self.visual_proj(local_features)
+        tokens = tokens + self.prompt_proj(prompt_context)
+        tokens = tokens + self.position_proj(coords)
+        weights = F.softmax(self.importance(tokens).squeeze(-1), dim=1)
+
+        local_mean = torch.sum(weights.unsqueeze(-1) * local_features, dim=1)
+        local_var = torch.sum(
+            weights.unsqueeze(-1)
+            * (local_features - local_mean.unsqueeze(1)) ** 2, dim=1)
+        local_std = torch.sqrt(local_var + 1e-6)
+        weighted_coords = torch.sum(weights.unsqueeze(-1) * coords, dim=1)
+        delta_input = torch.cat(
+            [local_mean, local_std, weighted_coords], dim=1)
+        return self.delta_head(delta_input), weights
+
+
+class A2RLIQE(nn.Module):
+    """A1-compatible residual spatial heterogeneous DQA model.
+
+    The base is the arithmetic mean of A1 patch-level joint pre-softmax logits.
+    The spatial branch only adds a zero-initialized residual to those logits.
+    """
+
+    def __init__(self, device, ckpt=None, clip_model=None):
+        super(A2RLIQE, self).__init__()
+        state, is_full = _checkpoint_state(ckpt, device)
+        self.model = _make_clip(device, state, is_full, clip_model)
+        if state is not None:
+            _load_backbone(self.model, state, is_full)
+        self.device = torch.device(device)
+        feature_dim = self.model.visual.output_dim
+
+        joint_tokens = tokenize_joint_prompts(device)
+        artifact_tokens = tokenize_artifact_prompts(device)
+        with torch.no_grad():
+            joint_features = self.model.encode_text(joint_tokens).float()
+            artifact_features = self.model.encode_text(artifact_tokens).float()
+        expected_joint = len(qualitys) * len(artifacts) * len(joint_templates)
+        if joint_features.size(0) != expected_joint:
+            raise RuntimeError('Joint prompt order/shape validation failed')
+        joint_features = joint_features.view(
+            len(qualitys), len(artifacts), len(joint_templates), -1).mean(2)
+        artifact_features = artifact_features.view(
+            len(artifacts), len(artifact_templates), -1).mean(1)
+        self.register_buffer(
+            'joint_text_features', F.normalize(joint_features, dim=-1))
+        self.register_buffer(
+            'artifact_text_features', F.normalize(artifact_features, dim=-1))
+        self.residual_aggregator = ResidualSpatialHeterogeneousAggregator(
+            feature_dim, len(qualitys), len(artifacts))
+
+        if is_full:
+            incompatible = self.load_state_dict(state, strict=False)
+            matched = len(self.state_dict()) - len(incompatible.missing_keys)
+            _report_load(
+                'A2RLIQE checkpoint', incompatible,
+                len(self.state_dict()), matched)
+            if incompatible.missing_keys or incompatible.unexpected_keys:
+                raise RuntimeError(
+                    'Full A2RLIQE checkpoint must match every backbone, '
+                    'residual aggregator, and prompt-buffer key')
+
+    def freeze_backbone(self, last_n_blocks=3):
+        _freeze_clip_backbone(self.model, last_n_blocks)
+        for parameter in self.residual_aggregator.parameters():
+            parameter.requires_grad = True
+
+    def forward(self, x, coords):
+        _validate_views(x, coords)
+        batch_size, num_view = x.shape[:2]
+        features = self.model.encode_image(
+            x.reshape(-1, *x.shape[2:])).float()
+        features = F.normalize(features, dim=-1)
+        image_features = features.view(batch_size, num_view, -1)
+        scale = self.model.logit_scale.exp().float()
+
+        # Exact A1 base: mean all global + ordered local patch joint logits.
+        view_joint_logits = scale * torch.einsum(
+            'bd,qad->bqa', features, self.joint_text_features)
+        base_joint_logits = view_joint_logits.view(
+            batch_size, num_view, len(qualitys), len(artifacts)).mean(1)
+
+        local_features = image_features[:, 1:]
+        local_coords = coords[:, 1:].to(
+            device=local_features.device, dtype=local_features.dtype)
+        local_artifact_logits = (
+            scale * local_features @ self.artifact_text_features.t())
+        local_artifact_prob = F.softmax(local_artifact_logits, dim=-1)
+        prompt_context = local_artifact_prob @ self.artifact_text_features
+        delta_flat, region_weights = self.residual_aggregator(
+            local_features, prompt_context, local_coords)
+        delta_logits = delta_flat.view(
+            batch_size, len(qualitys), len(artifacts))
+        joint_logits = base_joint_logits + delta_logits
+        joint_prob = F.softmax(joint_logits.flatten(1), dim=1).view_as(
+            joint_logits)
+        quality_prob = joint_prob.sum(-1)
+        levels = torch.linspace(
+            0, 1, len(qualitys), device=x.device,
+            dtype=quality_prob.dtype)
+        quality = torch.sum(quality_prob * levels.unsqueeze(0), dim=1)
+        region_affinity = local_features @ local_features.transpose(1, 2)
+        return {
+            'quality': quality,
+            'quality_prob': quality_prob,
+            'base_joint_logits': base_joint_logits,
+            'delta_logits': delta_logits,
+            'joint_logits': joint_logits,
+            'joint_prob': joint_prob,
+            'region_weights': region_weights,
+            'local_artifact_logits': local_artifact_logits,
+            'region_features': local_features,
+            'region_affinity': region_affinity,
+        }
+
+
 class MeanPromptDQA(nn.Module):
     """Patch-logit mean baseline for B1 and dehaze-prompt A1."""
 

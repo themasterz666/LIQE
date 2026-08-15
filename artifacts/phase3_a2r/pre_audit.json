@@ -1,0 +1,986 @@
+{
+  "scope": {
+    "test_csv_opened": false,
+    "test_inference_run": false,
+    "source_report": "/home/ubuntu/Zsw/My/LIQE_SHD_CLIP_DQA/artifacts/formal_selection_handoff_20260815_163251/formal_selection_report.json"
+  },
+  "formal_runs": {
+    "a1": {
+      "config": {
+        "config": null,
+        "train_csv": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv",
+        "val_csv": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_val.csv",
+        "test_csv": null,
+        "image_root": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular",
+        "dataset": "SHRQ-Regular",
+        "stage": "a1",
+        "seed": 20,
+        "run_name": "formal_seed20",
+        "output_root": "outputs/formal_selection",
+        "grid_size": 2,
+        "batch_size": 8,
+        "epochs": 12,
+        "num_workers": 4,
+        "liqe_ckpt": "weights/LIQE.pt",
+        "teacher_ckpt": null,
+        "lr_backbone": 1e-06,
+        "lr_head": 0.0001,
+        "rank_weight": 0.15,
+        "local_weight": 0.25,
+        "relation_weight": 0.1,
+        "device": "cuda",
+        "amp": true,
+        "resume": null,
+        "test_after_selection": false,
+        "best_checkpoint": null
+      },
+      "normalization": {
+        "mos_min": 13.218525872410618,
+        "mos_max": 79.30601122406604,
+        "source": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv"
+      },
+      "history": [
+        {
+          "epoch": 0,
+          "train": {
+            "mos": 0.012516088628520569,
+            "total": 0.012516088628520569
+          },
+          "val_raw_srocc": 0.8427419354838708,
+          "learning_rates": [
+            9.82962913144534e-07
+          ]
+        },
+        {
+          "epoch": 1,
+          "train": {
+            "mos": 0.0076867601795432465,
+            "total": 0.0076867601795432465
+          },
+          "val_raw_srocc": 0.8508064516129031,
+          "learning_rates": [
+            9.330127018922194e-07
+          ]
+        },
+        {
+          "epoch": 2,
+          "train": {
+            "mos": 0.0063398547160128755,
+            "total": 0.0063398547160128755
+          },
+          "val_raw_srocc": 0.8599706744868034,
+          "learning_rates": [
+            8.535533905932737e-07
+          ]
+        },
+        {
+          "epoch": 3,
+          "train": {
+            "mos": 0.005138654617540952,
+            "total": 0.005138654617540952
+          },
+          "val_raw_srocc": 0.8559384164222872,
+          "learning_rates": [
+            7.5e-07
+          ]
+        },
+        {
+          "epoch": 4,
+          "train": {
+            "mos": 0.004730992834083736,
+            "total": 0.004730992834083736
+          },
+          "val_raw_srocc": 0.8570381231671553,
+          "learning_rates": [
+            6.294095225512605e-07
+          ]
+        },
+        {
+          "epoch": 5,
+          "train": {
+            "mos": 0.004408340105631699,
+            "total": 0.004408340105631699
+          },
+          "val_raw_srocc": 0.8548387096774193,
+          "learning_rates": [
+            5.000000000000001e-07
+          ]
+        },
+        {
+          "epoch": 6,
+          "train": {
+            "mos": 0.003971434873367091,
+            "total": 0.003971434873367091
+          },
+          "val_raw_srocc": 0.8629032258064515,
+          "learning_rates": [
+            3.7059047744873976e-07
+          ]
+        },
+        {
+          "epoch": 7,
+          "train": {
+            "mos": 0.0037517090030531916,
+            "total": 0.0037517090030531916
+          },
+          "val_raw_srocc": 0.8695014662756597,
+          "learning_rates": [
+            2.5000000000000015e-07
+          ]
+        },
+        {
+          "epoch": 8,
+          "train": {
+            "mos": 0.003410289756074134,
+            "total": 0.003410289756074134
+          },
+          "val_raw_srocc": 0.8669354838709675,
+          "learning_rates": [
+            1.464466094067263e-07
+          ]
+        },
+        {
+          "epoch": 9,
+          "train": {
+            "mos": 0.0034768082389038885,
+            "total": 0.0034768082389038885
+          },
+          "val_raw_srocc": 0.8669354838709675,
+          "learning_rates": [
+            6.698729810778065e-08
+          ]
+        },
+        {
+          "epoch": 10,
+          "train": {
+            "mos": 0.0036375683541539023,
+            "total": 0.0036375683541539023
+          },
+          "val_raw_srocc": 0.8669354838709675,
+          "learning_rates": [
+            1.70370868554659e-08
+          ]
+        },
+        {
+          "epoch": 11,
+          "train": {
+            "mos": 0.003503835937913714,
+            "total": 0.003503835937913714
+          },
+          "val_raw_srocc": 0.8669354838709675,
+          "learning_rates": [
+            0.0
+          ]
+        }
+      ],
+      "best": {
+        "epoch": 7,
+        "val_raw_srocc": 0.8695014662756597
+      },
+      "checkpoint_sha256": {
+        "best.pt": "0180990de3dd8ad0710a64b5e0a6365a42b8f0b49a76ec98ff884e375968c054",
+        "last.pt": "f317faa74e6bcd58d526bc32186daa885ca2760891d289317ef661fdf87f4c93"
+      }
+    },
+    "a2": {
+      "config": {
+        "config": null,
+        "train_csv": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv",
+        "val_csv": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_val.csv",
+        "test_csv": null,
+        "image_root": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular",
+        "dataset": "SHRQ-Regular",
+        "stage": "a2",
+        "seed": 20,
+        "run_name": "formal_seed20",
+        "output_root": "outputs/formal_selection",
+        "grid_size": 2,
+        "batch_size": 8,
+        "epochs": 12,
+        "num_workers": 4,
+        "liqe_ckpt": "weights/LIQE.pt",
+        "teacher_ckpt": null,
+        "lr_backbone": 1e-06,
+        "lr_head": 0.0001,
+        "rank_weight": 0.15,
+        "local_weight": 0.25,
+        "relation_weight": 0.1,
+        "device": "cuda",
+        "amp": true,
+        "resume": null,
+        "test_after_selection": false,
+        "best_checkpoint": null
+      },
+      "normalization": {
+        "mos_min": 13.218525872410618,
+        "mos_max": 79.30601122406604,
+        "source": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv"
+      },
+      "history": [
+        {
+          "epoch": 0,
+          "train": {
+            "local": 0.0,
+            "mos": 0.01827102684829798,
+            "rank": 0.024787633343496256,
+            "relation": 0.0,
+            "total": 0.021989172091707587
+          },
+          "val_raw_srocc": 0.75,
+          "learning_rates": [
+            9.82962913144534e-07,
+            9.829629131445342e-05
+          ]
+        },
+        {
+          "epoch": 1,
+          "train": {
+            "local": 0.0,
+            "mos": 0.005030952946981415,
+            "rank": 0.015767281150652304,
+            "relation": 0.0,
+            "total": 0.00739604523146732
+          },
+          "val_raw_srocc": 0.7595307917888563,
+          "learning_rates": [
+            9.330127018922194e-07,
+            9.330127018922195e-05
+          ]
+        },
+        {
+          "epoch": 2,
+          "train": {
+            "local": 0.0,
+            "mos": 0.003239665164275923,
+            "rank": 0.010259438958908303,
+            "relation": 0.0,
+            "total": 0.0047785810764051145
+          },
+          "val_raw_srocc": 0.6814516129032258,
+          "learning_rates": [
+            8.535533905932737e-07,
+            8.535533905932738e-05
+          ]
+        },
+        {
+          "epoch": 3,
+          "train": {
+            "local": 0.0,
+            "mos": 0.0026540271582133654,
+            "rank": 0.010964245192654844,
+            "relation": 0.0,
+            "total": 0.004298663969772558
+          },
+          "val_raw_srocc": 0.7232404692082111,
+          "learning_rates": [
+            7.5e-07,
+            7.500000000000001e-05
+          ]
+        },
+        {
+          "epoch": 4,
+          "train": {
+            "local": 0.0,
+            "mos": 0.0021483452712547863,
+            "rank": 0.007046612708816408,
+            "relation": 0.0,
+            "total": 0.003205337225356036
+          },
+          "val_raw_srocc": 0.7177419354838709,
+          "learning_rates": [
+            6.294095225512605e-07,
+            6.294095225512605e-05
+          ]
+        },
+        {
+          "epoch": 5,
+          "train": {
+            "local": 0.0,
+            "mos": 0.002368312883643537,
+            "rank": 0.007335657280539938,
+            "relation": 0.0,
+            "total": 0.003468661528636908
+          },
+          "val_raw_srocc": 0.6994134897360703,
+          "learning_rates": [
+            5.000000000000001e-07,
+            5.000000000000001e-05
+          ]
+        },
+        {
+          "epoch": 6,
+          "train": {
+            "local": 0.0,
+            "mos": 0.0017514271587262759,
+            "rank": 0.006074651301686471,
+            "relation": 0.0,
+            "total": 0.0026626249147941256
+          },
+          "val_raw_srocc": 0.7401026392961876,
+          "learning_rates": [
+            3.7059047744873976e-07,
+            3.705904774487398e-05
+          ]
+        },
+        {
+          "epoch": 7,
+          "train": {
+            "local": 0.0,
+            "mos": 0.0013269936510672171,
+            "rank": 0.004882217939464479,
+            "relation": 0.0,
+            "total": 0.00205932637618389
+          },
+          "val_raw_srocc": 0.7371700879765396,
+          "learning_rates": [
+            2.5000000000000015e-07,
+            2.5000000000000018e-05
+          ]
+        },
+        {
+          "epoch": 8,
+          "train": {
+            "local": 0.0,
+            "mos": 0.0013821461018071407,
+            "rank": 0.005326161773053981,
+            "relation": 0.0,
+            "total": 0.0021810703902802844
+          },
+          "val_raw_srocc": 0.7338709677419354,
+          "learning_rates": [
+            1.464466094067263e-07,
+            1.4644660940672632e-05
+          ]
+        },
+        {
+          "epoch": 9,
+          "train": {
+            "local": 0.0,
+            "mos": 0.001321892575005121,
+            "rank": 0.00516051790529875,
+            "relation": 0.0,
+            "total": 0.0020959703057693937
+          },
+          "val_raw_srocc": 0.721407624633431,
+          "learning_rates": [
+            6.698729810778065e-08,
+            6.698729810778067e-06
+          ]
+        },
+        {
+          "epoch": 10,
+          "train": {
+            "local": 0.0,
+            "mos": 0.0011668414485433863,
+            "rank": 0.003655332421860496,
+            "relation": 0.0,
+            "total": 0.0017151413550083009
+          },
+          "val_raw_srocc": 0.7294721407624633,
+          "learning_rates": [
+            1.70370868554659e-08,
+            1.7037086855465907e-06
+          ]
+        },
+        {
+          "epoch": 11,
+          "train": {
+            "local": 0.0,
+            "mos": 0.0010850319421378016,
+            "rank": 0.003586110038061937,
+            "relation": 0.0,
+            "total": 0.0016229484839035042
+          },
+          "val_raw_srocc": 0.7349706744868034,
+          "learning_rates": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "best": {
+        "epoch": 1,
+        "val_raw_srocc": 0.7595307917888563
+      },
+      "checkpoint_sha256": {
+        "best.pt": "a45f071e37cb649da5c847e0f53885c93fc20765cc9319466782f1cf83d03bbf",
+        "last.pt": "8000620cfe8e3ab69e629e1b8635b2f5f50063759f3e5af22cce40f296af4def"
+      }
+    },
+    "b1": {
+      "config": {
+        "config": null,
+        "train_csv": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv",
+        "val_csv": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_val.csv",
+        "test_csv": null,
+        "image_root": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular",
+        "dataset": "SHRQ-Regular",
+        "stage": "b1",
+        "seed": 20,
+        "run_name": "formal_seed20",
+        "output_root": "outputs/formal_selection",
+        "grid_size": 2,
+        "batch_size": 8,
+        "epochs": 12,
+        "num_workers": 4,
+        "liqe_ckpt": "weights/LIQE.pt",
+        "teacher_ckpt": null,
+        "lr_backbone": 1e-06,
+        "lr_head": 0.0001,
+        "rank_weight": 0.15,
+        "local_weight": 0.25,
+        "relation_weight": 0.1,
+        "device": "cuda",
+        "amp": true,
+        "resume": null,
+        "test_after_selection": false,
+        "best_checkpoint": null
+      },
+      "normalization": {
+        "mos_min": 13.218525872410618,
+        "mos_max": 79.30601122406604,
+        "source": "/home/ubuntu/Zsw/MANIQA_dehaze_baseline/data/SHRQ-Regular/splits/shrq_regular_train.csv"
+      },
+      "history": [
+        {
+          "epoch": 0,
+          "train": {
+            "mos": 0.014361602027848776,
+            "total": 0.014361602027848776
+          },
+          "val_raw_srocc": 0.8189149560117301,
+          "learning_rates": [
+            9.82962913144534e-07
+          ]
+        },
+        {
+          "epoch": 1,
+          "train": {
+            "mos": 0.00817422206617064,
+            "total": 0.00817422206617064
+          },
+          "val_raw_srocc": 0.8247800586510263,
+          "learning_rates": [
+            9.330127018922194e-07
+          ]
+        },
+        {
+          "epoch": 2,
+          "train": {
+            "mos": 0.007080460064268361,
+            "total": 0.007080460064268361
+          },
+          "val_raw_srocc": 0.814516129032258,
+          "learning_rates": [
+            8.535533905932737e-07
+          ]
+        },
+        {
+          "epoch": 3,
+          "train": {
+            "mos": 0.005763858094319908,
+            "total": 0.005763858094319908
+          },
+          "val_raw_srocc": 0.8086510263929618,
+          "learning_rates": [
+            7.5e-07
+          ]
+        },
+        {
+          "epoch": 4,
+          "train": {
+            "mos": 0.0051430010514902985,
+            "total": 0.0051430010514902985
+          },
+          "val_raw_srocc": 0.8057184750733137,
+          "learning_rates": [
+            6.294095225512605e-07
+          ]
+        },
+        {
+          "epoch": 5,
+          "train": {
+            "mos": 0.0048822594884162145,
+            "total": 0.0048822594884162145
+          },
+          "val_raw_srocc": 0.7994868035190615,
+          "learning_rates": [
+            5.000000000000001e-07
+          ]
+        },
+        {
+          "epoch": 6,
+          "train": {
+            "mos": 0.004423916490244058,
+            "total": 0.004423916490244058
+          },
+          "val_raw_srocc": 0.8082844574780058,
+          "learning_rates": [
+            3.7059047744873976e-07
+          ]
+        },
+        {
+          "epoch": 7,
+          "train": {
+            "mos": 0.004123704692271228,
+            "total": 0.004123704692271228
+          },
+          "val_raw_srocc": 0.8013196480938416,
+          "learning_rates": [
+            2.5000000000000015e-07
+          ]
+        },
+        {
+          "epoch": 8,
+          "train": {
+            "mos": 0.003878902912320983,
+            "total": 0.003878902912320983
+          },
+          "val_raw_srocc": 0.8013196480938416,
+          "learning_rates": [
+            1.464466094067263e-07
+          ]
+        },
+        {
+          "epoch": 9,
+          "train": {
+            "mos": 0.0038258238823295366,
+            "total": 0.0038258238823295366
+          },
+          "val_raw_srocc": 0.8013196480938416,
+          "learning_rates": [
+            6.698729810778065e-08
+          ]
+        },
+        {
+          "epoch": 10,
+          "train": {
+            "mos": 0.00405626488241574,
+            "total": 0.00405626488241574
+          },
+          "val_raw_srocc": 0.8013196480938416,
+          "learning_rates": [
+            1.70370868554659e-08
+          ]
+        },
+        {
+          "epoch": 11,
+          "train": {
+            "mos": 0.003851572206864754,
+            "total": 0.003851572206864754
+          },
+          "val_raw_srocc": 0.8020527859237536,
+          "learning_rates": [
+            0.0
+          ]
+        }
+      ],
+      "best": {
+        "epoch": 1,
+        "val_raw_srocc": 0.8247800586510263
+      },
+      "checkpoint_sha256": {
+        "best.pt": "07f366064055351712d6e68a0ebcc2de0c2337e6595a4f3c3dce2b945a586cb4",
+        "last.pt": "9e557de2a12367a1aca5a427ffcc4799b45194cc1567db2803678fafffec10ce"
+      }
+    }
+  },
+  "view_and_logit_protocol": {
+    "grid_size": 2,
+    "view_count": 5,
+    "global_view_included": true,
+    "b1_mean_object": "general prompt patch-level pre-softmax logits",
+    "a1_mean_object": "dehaze joint quality x artifact patch-level pre-softmax logits",
+    "a2_mean_object": "none; current A2 produces joint logits from a fused global/local/std feature, not a mean of A1 joint logits",
+    "evidence": {
+      "mean_wrapper": false,
+      "a2_global_fusion": true
+    }
+  },
+  "loss_protocol": {
+    "b1": {
+      "mos": "Huber/SmoothL1 only",
+      "rank_weight": 0.0,
+      "local_weight": 0.0,
+      "relation_weight": 0.0
+    },
+    "a1": {
+      "mos": "Huber/SmoothL1 only",
+      "rank_weight": 0.0,
+      "local_weight": 0.0,
+      "relation_weight": 0.0
+    },
+    "a2": {
+      "mos": "Huber/SmoothL1 plus ranking",
+      "rank_weight": 0.15,
+      "local_weight": 0.25,
+      "relation_weight": 0.1,
+      "local_and_relation_active": false,
+      "ranking_is_a_confounded_difference_from_a1": true
+    },
+    "a2r_first_run": {
+      "mos": "Huber/SmoothL1 only",
+      "rank_weight": 0.0,
+      "local_weight": 0.0,
+      "relation_weight": 0.0,
+      "heterogeneous_augmentation": false
+    }
+  },
+  "a2_parameter_and_optimizer_facts": {
+    "added_modules": [
+      "SpatialHeterogeneousAggregator",
+      "score_residual"
+    ],
+    "linear_initialization": "PyTorch nn.Linear default: Kaiming uniform weight and uniform bias bounded by fan-in",
+    "layer_norm_initialization": "weight=1, bias=0",
+    "optimizer_groups": {
+      "backbone": {
+        "lr": 1e-06,
+        "weight_decay": 0.001
+      },
+      "head": {
+        "lr": 0.0001,
+        "weight_decay": 0.001
+      }
+    },
+    "steps_per_epoch": 36,
+    "best_epoch": {
+      "epoch": 1,
+      "val_raw_srocc": 0.7595307917888563
+    }
+  },
+  "runtime_environment": {
+    "environment_file": "/home/ubuntu/Zsw/My/LIQE_SHD_CLIP_DQA/artifacts/formal_selection_handoff_20260815_163251/environment.txt",
+    "cuda_available": false,
+    "gpu": null,
+    "actual_training_device": {
+      "b1": "cuda",
+      "a1": "cuda",
+      "a2": "cuda"
+    }
+  },
+  "a1_a2_curves": {
+    "a1": [
+      {
+        "epoch": 0,
+        "train": {
+          "mos": 0.012516088628520569,
+          "total": 0.012516088628520569
+        },
+        "val_raw_srocc": 0.8427419354838708,
+        "learning_rates": [
+          9.82962913144534e-07
+        ]
+      },
+      {
+        "epoch": 1,
+        "train": {
+          "mos": 0.0076867601795432465,
+          "total": 0.0076867601795432465
+        },
+        "val_raw_srocc": 0.8508064516129031,
+        "learning_rates": [
+          9.330127018922194e-07
+        ]
+      },
+      {
+        "epoch": 2,
+        "train": {
+          "mos": 0.0063398547160128755,
+          "total": 0.0063398547160128755
+        },
+        "val_raw_srocc": 0.8599706744868034,
+        "learning_rates": [
+          8.535533905932737e-07
+        ]
+      },
+      {
+        "epoch": 3,
+        "train": {
+          "mos": 0.005138654617540952,
+          "total": 0.005138654617540952
+        },
+        "val_raw_srocc": 0.8559384164222872,
+        "learning_rates": [
+          7.5e-07
+        ]
+      },
+      {
+        "epoch": 4,
+        "train": {
+          "mos": 0.004730992834083736,
+          "total": 0.004730992834083736
+        },
+        "val_raw_srocc": 0.8570381231671553,
+        "learning_rates": [
+          6.294095225512605e-07
+        ]
+      },
+      {
+        "epoch": 5,
+        "train": {
+          "mos": 0.004408340105631699,
+          "total": 0.004408340105631699
+        },
+        "val_raw_srocc": 0.8548387096774193,
+        "learning_rates": [
+          5.000000000000001e-07
+        ]
+      },
+      {
+        "epoch": 6,
+        "train": {
+          "mos": 0.003971434873367091,
+          "total": 0.003971434873367091
+        },
+        "val_raw_srocc": 0.8629032258064515,
+        "learning_rates": [
+          3.7059047744873976e-07
+        ]
+      },
+      {
+        "epoch": 7,
+        "train": {
+          "mos": 0.0037517090030531916,
+          "total": 0.0037517090030531916
+        },
+        "val_raw_srocc": 0.8695014662756597,
+        "learning_rates": [
+          2.5000000000000015e-07
+        ]
+      },
+      {
+        "epoch": 8,
+        "train": {
+          "mos": 0.003410289756074134,
+          "total": 0.003410289756074134
+        },
+        "val_raw_srocc": 0.8669354838709675,
+        "learning_rates": [
+          1.464466094067263e-07
+        ]
+      },
+      {
+        "epoch": 9,
+        "train": {
+          "mos": 0.0034768082389038885,
+          "total": 0.0034768082389038885
+        },
+        "val_raw_srocc": 0.8669354838709675,
+        "learning_rates": [
+          6.698729810778065e-08
+        ]
+      },
+      {
+        "epoch": 10,
+        "train": {
+          "mos": 0.0036375683541539023,
+          "total": 0.0036375683541539023
+        },
+        "val_raw_srocc": 0.8669354838709675,
+        "learning_rates": [
+          1.70370868554659e-08
+        ]
+      },
+      {
+        "epoch": 11,
+        "train": {
+          "mos": 0.003503835937913714,
+          "total": 0.003503835937913714
+        },
+        "val_raw_srocc": 0.8669354838709675,
+        "learning_rates": [
+          0.0
+        ]
+      }
+    ],
+    "a2": [
+      {
+        "epoch": 0,
+        "train": {
+          "local": 0.0,
+          "mos": 0.01827102684829798,
+          "rank": 0.024787633343496256,
+          "relation": 0.0,
+          "total": 0.021989172091707587
+        },
+        "val_raw_srocc": 0.75,
+        "learning_rates": [
+          9.82962913144534e-07,
+          9.829629131445342e-05
+        ]
+      },
+      {
+        "epoch": 1,
+        "train": {
+          "local": 0.0,
+          "mos": 0.005030952946981415,
+          "rank": 0.015767281150652304,
+          "relation": 0.0,
+          "total": 0.00739604523146732
+        },
+        "val_raw_srocc": 0.7595307917888563,
+        "learning_rates": [
+          9.330127018922194e-07,
+          9.330127018922195e-05
+        ]
+      },
+      {
+        "epoch": 2,
+        "train": {
+          "local": 0.0,
+          "mos": 0.003239665164275923,
+          "rank": 0.010259438958908303,
+          "relation": 0.0,
+          "total": 0.0047785810764051145
+        },
+        "val_raw_srocc": 0.6814516129032258,
+        "learning_rates": [
+          8.535533905932737e-07,
+          8.535533905932738e-05
+        ]
+      },
+      {
+        "epoch": 3,
+        "train": {
+          "local": 0.0,
+          "mos": 0.0026540271582133654,
+          "rank": 0.010964245192654844,
+          "relation": 0.0,
+          "total": 0.004298663969772558
+        },
+        "val_raw_srocc": 0.7232404692082111,
+        "learning_rates": [
+          7.5e-07,
+          7.500000000000001e-05
+        ]
+      },
+      {
+        "epoch": 4,
+        "train": {
+          "local": 0.0,
+          "mos": 0.0021483452712547863,
+          "rank": 0.007046612708816408,
+          "relation": 0.0,
+          "total": 0.003205337225356036
+        },
+        "val_raw_srocc": 0.7177419354838709,
+        "learning_rates": [
+          6.294095225512605e-07,
+          6.294095225512605e-05
+        ]
+      },
+      {
+        "epoch": 5,
+        "train": {
+          "local": 0.0,
+          "mos": 0.002368312883643537,
+          "rank": 0.007335657280539938,
+          "relation": 0.0,
+          "total": 0.003468661528636908
+        },
+        "val_raw_srocc": 0.6994134897360703,
+        "learning_rates": [
+          5.000000000000001e-07,
+          5.000000000000001e-05
+        ]
+      },
+      {
+        "epoch": 6,
+        "train": {
+          "local": 0.0,
+          "mos": 0.0017514271587262759,
+          "rank": 0.006074651301686471,
+          "relation": 0.0,
+          "total": 0.0026626249147941256
+        },
+        "val_raw_srocc": 0.7401026392961876,
+        "learning_rates": [
+          3.7059047744873976e-07,
+          3.705904774487398e-05
+        ]
+      },
+      {
+        "epoch": 7,
+        "train": {
+          "local": 0.0,
+          "mos": 0.0013269936510672171,
+          "rank": 0.004882217939464479,
+          "relation": 0.0,
+          "total": 0.00205932637618389
+        },
+        "val_raw_srocc": 0.7371700879765396,
+        "learning_rates": [
+          2.5000000000000015e-07,
+          2.5000000000000018e-05
+        ]
+      },
+      {
+        "epoch": 8,
+        "train": {
+          "local": 0.0,
+          "mos": 0.0013821461018071407,
+          "rank": 0.005326161773053981,
+          "relation": 0.0,
+          "total": 0.0021810703902802844
+        },
+        "val_raw_srocc": 0.7338709677419354,
+        "learning_rates": [
+          1.464466094067263e-07,
+          1.4644660940672632e-05
+        ]
+      },
+      {
+        "epoch": 9,
+        "train": {
+          "local": 0.0,
+          "mos": 0.001321892575005121,
+          "rank": 0.00516051790529875,
+          "relation": 0.0,
+          "total": 0.0020959703057693937
+        },
+        "val_raw_srocc": 0.721407624633431,
+        "learning_rates": [
+          6.698729810778065e-08,
+          6.698729810778067e-06
+        ]
+      },
+      {
+        "epoch": 10,
+        "train": {
+          "local": 0.0,
+          "mos": 0.0011668414485433863,
+          "rank": 0.003655332421860496,
+          "relation": 0.0,
+          "total": 0.0017151413550083009
+        },
+        "val_raw_srocc": 0.7294721407624633,
+        "learning_rates": [
+          1.70370868554659e-08,
+          1.7037086855465907e-06
+        ]
+      },
+      {
+        "epoch": 11,
+        "train": {
+          "local": 0.0,
+          "mos": 0.0010850319421378016,
+          "rank": 0.003586110038061937,
+          "relation": 0.0,
+          "total": 0.0016229484839035042
+        },
+        "val_raw_srocc": 0.7349706744868034,
+        "learning_rates": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "a2r_comparability_contract": {
+    "same_ordered_views_as_a1": true,
+    "base_is_a1_joint_logits_mean": true,
+    "delta_logits_zero_at_initialization": true,
+    "base_loss_matches_a1": true
+  }
+}

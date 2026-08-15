@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 
-from HeteroLIQE import HeteroLIQE, MeanPromptDQA
+from HeteroLIQE import A2RLIQE, HeteroLIQE, MeanPromptDQA
 from ImageDataset_DQA import set_dqa_dataset
 from dqa_metrics import compute_dqa_metrics
 
@@ -25,7 +25,7 @@ def parse_args():
     parser.add_argument('--csv', required=True)
     parser.add_argument('--normalization', required=True)
     parser.add_argument('--image-root', required=True)
-    parser.add_argument('--stage', choices=('b1', 'a1', 'a2', 'full'))
+    parser.add_argument('--stage', choices=('b1', 'a1', 'a2', 'a2r', 'full'))
     parser.add_argument('--grid-size', type=int, choices=(2, 3), default=3)
     parser.add_argument('--batch-size', type=int, default=8)
     parser.add_argument('--num-workers', type=int, default=4)
@@ -55,6 +55,8 @@ def main():
         model = MeanPromptDQA(device, 'general', args.checkpoint)
     elif stage == 'a1':
         model = MeanPromptDQA(device, 'dehaze', args.checkpoint)
+    elif stage == 'a2r':
+        model = A2RLIQE(device, args.checkpoint)
     else:
         model = HeteroLIQE(device, args.checkpoint)
     model = model.to(device).eval()
