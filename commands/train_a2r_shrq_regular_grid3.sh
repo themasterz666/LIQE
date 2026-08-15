@@ -22,3 +22,9 @@ python scripts/phase4_grid3_result.py \
   --run-dir outputs/formal_selection/a2r_grid3/a2r/formal_seed20/seed_20/SHRQ-Regular \
   --command 'bash commands/train_a2r_shrq_regular_grid3.sh' \
   --output artifacts/phase4_grid3/a2r_grid3_result.json
+
+python scripts/paired_val_bootstrap.py \
+  --a1-csv outputs/formal_selection/a1_grid3/a1/formal_seed20/seed_20/SHRQ-Regular/val_predictions_best.csv \
+  --a2r-csv outputs/formal_selection/a2r_grid3/a2r/formal_seed20/seed_20/SHRQ-Regular/val_predictions_best.csv \
+  --output artifacts/phase4_grid3/paired_val_bootstrap.json \
+  --seed 20 --samples 10000
