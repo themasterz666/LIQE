@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import functional as TF
 
 from heterogeneous_degradation import heterogeneous_degrade
+from heterogeneous_degradation import operations
 
 
 CLIP_MEAN = torch.tensor([0.48145466, 0.4578275, 0.40821073])
@@ -229,7 +230,8 @@ class LocalCalibrationDataset(Dataset):
     """Synthetic artifact calibration data drawn only from a DQA train split."""
 
     def __init__(self, csv_file, img_dir, mos_min, mos_max, content_ids,
-                 grid_size=2, train=True, deterministic=False):
+                 grid_size=2, train=True, deterministic=False,
+                 instances_per_sample=1):
         self.base = ImageDatasetDQA(
             csv_file, img_dir, mos_min, mos_max, grid_size=grid_size,
             train=train, heterogeneous=False, return_clean_raw=True)
@@ -237,20 +239,30 @@ class LocalCalibrationDataset(Dataset):
             self.base.data['content_id'].isin({str(value) for value in content_ids})
         ].reset_index(drop=True)
         self.deterministic = bool(deterministic)
+        self.instances_per_sample = int(instances_per_sample)
 
     def __len__(self):
-        return len(self.base)
+        return len(self.base) * self.instances_per_sample
 
     def __getitem__(self, index):
+        base_index = index // self.instances_per_sample
+        variant = index % self.instances_per_sample
         if self.deterministic:
             random_state = random.getstate()
             torch_state = torch.random.get_rng_state()
-            random.seed(index)
-            torch.manual_seed(index)
+            random.seed(20_000 + index)
+            torch.manual_seed(20_000 + index)
         try:
-            sample = self.base[index]
+            sample = self.base[base_index]
             raw_local = sample.pop('I_clean_raw')[1:]
-            degraded, labels = heterogeneous_degrade(raw_local)
+            if self.deterministic:
+                labels = (torch.arange(raw_local.size(0)) + base_index + variant) % 7
+                severity = 0.25 + 0.25 * variant
+                degraded = torch.stack([
+                    operations[label.item()](patch, severity)
+                    for patch, label in zip(raw_local, labels)])
+            else:
+                degraded, labels = heterogeneous_degrade(raw_local)
             sample['local_views'] = _normalize(degraded)
             sample['artifact_label'] = labels.long()
             return sample
@@ -263,10 +275,11 @@ class LocalCalibrationDataset(Dataset):
 def set_calibration_dataset(csv_file, img_dir, mos_min, mos_max, content_ids,
                             grid_size=2, train=True, deterministic=False,
                             batch_size=8, num_workers=4, seed=20,
-                            pin_memory=False):
+                            pin_memory=False, instances_per_sample=1):
     dataset = LocalCalibrationDataset(
         csv_file, img_dir, mos_min, mos_max, content_ids,
-        grid_size=grid_size, train=train, deterministic=deterministic)
+        grid_size=grid_size, train=train, deterministic=deterministic,
+        instances_per_sample=instances_per_sample)
     generator = torch.Generator().manual_seed(seed)
     return DataLoader(
         dataset, batch_size=batch_size, shuffle=train, num_workers=num_workers,
