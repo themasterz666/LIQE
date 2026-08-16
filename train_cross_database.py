@@ -21,7 +21,7 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.utils.data import DataLoader
 
-from HeteroLIQE import MeanPromptDQA
+from HeteroLIQE import GLHRAB1, MeanPromptDQA
 from ImageDataset_DQA import ImageDatasetDQA, _seed_worker, set_dqa_dataset
 from dqa_metrics import compute_dqa_metrics
 from epoch_order_sampler import EpochShuffleBatchSampler, manifest_sha256
@@ -31,7 +31,7 @@ from train_hetero_dqa import configure_amp, environment_record, sha256, write_js
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description='Frozen Phase 7 B1/A1 train/validation-only runner.')
-    parser.add_argument('--stage', choices=('b1', 'a1'), required=True)
+    parser.add_argument('--stage', choices=('b1', 'a1', 'h0', 'h1'), required=True)
     parser.add_argument('--train-csv', required=True)
     parser.add_argument('--val-csv', required=True)
     parser.add_argument('--image-root', required=True)
@@ -298,8 +298,9 @@ def run_training(args, device):
             val_loader.dataset.data['content_id'].astype(str)):
         raise ValueError('Train/validation content overlap')
 
-    prompt_type = 'general' if args.stage == 'b1' else 'dehaze'
-    model = MeanPromptDQA(device, prompt_type, args.liqe_ckpt)
+    prompt_type = 'general' if args.stage in ('b1', 'h0', 'h1') else 'dehaze'
+    model = (GLHRAB1(device, args.liqe_ckpt) if args.stage == 'h1'
+             else MeanPromptDQA(device, prompt_type, args.liqe_ckpt))
     model.freeze_backbone(last_n_blocks=3)
     model = model.to(device)
     if device.type == 'cuda':
@@ -316,7 +317,7 @@ def run_training(args, device):
     config = vars(args).copy()
     config.update({
         'prompt_type': prompt_type,
-        'model': 'MeanPromptDQA',
+        'model': 'GLHRAB1' if args.stage == 'h1' else 'MeanPromptDQA',
         'aggregation': 'arithmetic_mean_patch_pre_softmax_logits',
         'loss': 'smooth_l1_huber_only',
         'selection_metric': 'val_raw_srocc',

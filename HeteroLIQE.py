@@ -465,3 +465,72 @@ class MeanPromptDQA(nn.Module):
             'joint_logits': joint_logits,
             'joint_prob': joint_prob,
         }
+
+
+class GLHRAB1(nn.Module):
+    """B1 plus a zero-initialized global/local heterogeneity residual."""
+
+    def __init__(self, device, ckpt=None, clip_model=None, rank=8):
+        super().__init__()
+        if rank != 8:
+            raise ValueError('GLHRA rank is preregistered as 8')
+        state, is_full = _checkpoint_state(ckpt, device)
+        self.model = _make_clip(device, state, is_full, clip_model)
+        if state is not None:
+            _load_backbone(self.model, state, is_full)
+        self.device = torch.device(device)
+        tokens = torch.cat([
+            clip.tokenize(f'a photo with {quality} quality')
+            for quality in GENERAL_QUALITIES]).to(device)
+        with torch.no_grad():
+            features = self.model.encode_text(tokens).float()
+        self.register_buffer('text_features', F.normalize(features, dim=-1))
+        feature_dim = self.model.visual.output_dim
+        self.adapter_norm = nn.LayerNorm(feature_dim * 3)
+        self.adapter_w1 = nn.Linear(feature_dim * 3, rank)
+        self.adapter_w2 = nn.Linear(rank, 1)
+        self.adapter_w2.weight.data.zero_()
+        self.adapter_w2.bias.data.zero_()
+
+    def freeze_backbone(self, last_n_blocks=3):
+        _freeze_clip_backbone(self.model, last_n_blocks)
+        for parameter in (list(self.adapter_norm.parameters())
+                          + list(self.adapter_w1.parameters())
+                          + list(self.adapter_w2.parameters())):
+            parameter.requires_grad = True
+
+    def forward(self, x, coords=None):
+        _validate_views(x, coords)
+        batch_size, views = x.shape[:2]
+        features = self.model.encode_image(
+            x.reshape(-1, *x.shape[2:])).float()
+        features = F.normalize(features, dim=-1).view(batch_size, views, -1)
+        scale = self.model.logit_scale.exp().float()
+        view_logits = scale * features.reshape(-1, features.size(-1)) @ self.text_features.t()
+        logits = view_logits.view(batch_size, views, -1).mean(1)
+        quality_prob = F.softmax(logits, dim=-1)
+        levels = torch.linspace(0, 1, quality_prob.size(1), device=x.device,
+                                dtype=quality_prob.dtype)
+        base_quality = torch.sum(quality_prob * levels.unsqueeze(0), dim=1)
+        global_feature = features[:, 0]
+        local_feature = features[:, 1:]
+        local_mean = local_feature.mean(1)
+        local_std = local_feature.std(1, unbiased=False)
+        local_gap = global_feature - local_mean
+        heterogeneity = torch.cat([local_mean, local_std, local_gap], dim=1)
+        delta = self.adapter_w2(F.gelu(self.adapter_w1(
+            self.adapter_norm(heterogeneity)))).squeeze(1)
+        return {
+            'quality': base_quality + delta,
+            'base_quality': base_quality,
+            'delta': delta,
+            'quality_prob': quality_prob,
+            'joint_logits': logits.unsqueeze(-1),
+            'joint_prob': quality_prob.unsqueeze(-1),
+            'global_feature': global_feature,
+            'local_features': local_feature,
+            'local_mean': local_mean,
+            'local_std': local_std,
+            'local_gap': local_gap,
+            'heterogeneity': heterogeneity,
+        }
