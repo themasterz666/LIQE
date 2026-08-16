@@ -12,6 +12,7 @@ from dehaze_prompts import (
     artifacts, artifact_templates, joint_templates, qualitys,
     tokenize_artifact_prompts, tokenize_joint_prompts,
 )
+from local_artifact_calibrator import PromptInitializedCosineCalibrator
 
 
 ARTIFACT_SEVERITY = (0.00, 0.85, 1.00, 0.75, 0.60, 0.65, 0.60)
@@ -151,6 +152,104 @@ class CalibratedLIQE(nn.Module):
             'quality': quality,
             'base_joint_logits': base_joint_logits,
             'local_artifact_logits': raw,
+            'calibrated_artifact_logits': calibrated,
+            'artifact_prob': artifact_prob,
+            'mu': mu,
+            'sigma': sigma,
+            'edge': edge,
+            'delta_quality': delta_quality,
+            'stats_coefficients': coefficients,
+        }
+
+
+class C0BGuidedLIQE(CalibratedLIQE):
+    """A1-exact quality branch with a C0B cosine artifact calibrator."""
+
+    def __init__(self, device, liqe_ckpt, c0b_ckpt, use_spatial_stats=False,
+                 clip_model=None):
+        super().__init__(
+            device, liqe_ckpt, use_spatial_stats=use_spatial_stats,
+            clip_model=clip_model)
+        del self.artifact_delta
+        self.artifact_calibrator = PromptInitializedCosineCalibrator(
+            self.artifact_text_features)
+        checkpoint = torch.load(c0b_ckpt, map_location='cpu', weights_only=False)
+        state = checkpoint.get('model_state_dict')
+        if not isinstance(state, dict):
+            raise ValueError('C0B checkpoint has no model_state_dict')
+        incompatible = self.artifact_calibrator.load_state_dict(
+            state, strict=False)
+        if incompatible.missing_keys or incompatible.unexpected_keys:
+            raise RuntimeError(
+                'C0B calibrator checkpoint mismatch: '
+                f'missing={incompatible.missing_keys}, '
+                f'unexpected={incompatible.unexpected_keys}')
+        self.c0b_checkpoint_epoch = int(checkpoint.get('epoch', -1))
+
+    def freeze_for_dqa(self, use_spatial_stats):
+        _freeze_clip_backbone(self.model, last_n_blocks=3)
+        for parameter in self.artifact_calibrator.parameters():
+            parameter.requires_grad = True
+        for parameter in (self.alpha_mu, self.alpha_sigma, self.alpha_edge):
+            parameter.requires_grad = bool(use_spatial_stats)
+        self.use_spatial_stats = bool(use_spatial_stats)
+
+    def local_artifact_outputs(self, local_views):
+        if local_views.ndim != 5 or local_views.size(2) != 3:
+            raise ValueError('local_views must have shape [B,R,3,224,224]')
+        batch, regions = local_views.shape[:2]
+        feature = self.model.encode_image(
+            local_views.reshape(-1, *local_views.shape[2:])).float()
+        feature = F.normalize(feature, dim=-1).view(batch, regions, -1)
+        scale = self.model.logit_scale.exp().float()
+        raw = scale * feature @ self.artifact_text_features.t()
+        calibrated = self.artifact_calibrator(feature)
+        return feature, raw, calibrated, F.softmax(calibrated, dim=-1)
+
+    def forward(self, x, coords):
+        _validate_views(x, coords)
+        batch, views = x.shape[:2]
+        feature = self.model.encode_image(
+            x.reshape(-1, *x.shape[2:])).float()
+        feature = F.normalize(feature, dim=-1)
+        scale = self.model.logit_scale.exp().float()
+        view_logits = scale * torch.einsum(
+            'bd,qad->bqa', feature, self.joint_text_features)
+        base_joint_logits = view_logits.view(
+            batch, views, len(qualitys), len(artifacts)).mean(1)
+        base_prob = F.softmax(base_joint_logits.flatten(1), dim=1).view_as(
+            base_joint_logits)
+        quality_levels = torch.linspace(
+            0, 1, len(qualitys), device=x.device, dtype=base_prob.dtype)
+        base_quality = torch.sum(
+            base_prob.sum(-1) * quality_levels.unsqueeze(0), dim=1)
+
+        local_feature = feature.view(batch, views, -1)[:, 1:]
+        local_coords = coords[:, 1:].to(
+            device=local_feature.device, dtype=local_feature.dtype)
+        calibrated = self.artifact_calibrator(local_feature)
+        artifact_prob = F.softmax(calibrated, dim=-1)
+        severity = self.artifact_severity.to(
+            device=artifact_prob.device, dtype=artifact_prob.dtype)
+        risk = torch.sum(artifact_prob * severity, dim=-1)
+        mu = risk.mean(1)
+        sigma = torch.sqrt(((risk - mu.unsqueeze(1)) ** 2).mean(1) + 1e-6)
+        pair = coordinate_adjacency(local_coords)
+        edge = (risk.gather(1, pair[:, 0]) -
+                risk.gather(1, pair[:, 1])).abs().mean(1)
+        coefficients = torch.stack([
+            torch.tanh(self.alpha_mu), torch.tanh(self.alpha_sigma),
+            torch.tanh(self.alpha_edge)])
+        delta_quality = 0.10 * (
+            coefficients[0] * mu + coefficients[1] * sigma +
+            coefficients[2] * edge)
+        quality = (
+            base_quality + delta_quality
+            if self.use_spatial_stats else base_quality)
+        return {
+            'base_quality': base_quality,
+            'quality': quality,
+            'base_joint_logits': base_joint_logits,
             'calibrated_artifact_logits': calibrated,
             'artifact_prob': artifact_prob,
             'mu': mu,

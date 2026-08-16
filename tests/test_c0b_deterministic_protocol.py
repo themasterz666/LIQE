@@ -82,11 +82,12 @@ def test_c0b_and_lac_cli_have_no_test_csv_path(monkeypatch):
         monkeypatch.setattr(sys, 'argv', [
             'train_lac_src.py', '--stage', stage, '--train-csv', 'train.csv',
             '--val-csv', 'val.csv', '--image-root', 'images', '--dataset', 'x',
-            '--liqe-ckpt', 'weights.pt', '--c0-ckpt', 'c0.pt',
-            '--c0-report', 'c0.json'])
+            '--liqe-ckpt', 'weights.pt', '--c0b-checkpoint', 'c0b.pt',
+            '--c0b-audit', 'c0b.json', '--c0b-manifest', 'manifest.json',
+            '--normalization', 'normalization.json'])
         args = lac_args_parser()
         assert args.test_after_selection == 'false'
-        assert not hasattr(args, 'test_csv')
+        assert args.test_csv is None
 
 
 def test_explicit_checkpoint_loader_changes_calibrator_state(tmp_path):
