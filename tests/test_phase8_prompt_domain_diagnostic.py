@@ -92,6 +92,8 @@ def test_read_only_forward_shapes_are_finite_and_have_no_grad():
         a1_output = diagnostic_forward(a1, images, coords, 'dehaze')
     assert b1_output['joint_logits'].shape == (2, 5)
     assert a1_output['joint_logits'].shape == (2, 5, 7)
+    assert b1_output['artifact_prob'] is None
+    assert a1_output['artifact_prob'].shape == (2, 7)
     assert b1_output['embedding'].shape[0] == 2
     assert torch.isfinite(b1_output['joint_logits']).all()
     assert torch.isfinite(a1_output['joint_logits']).all()

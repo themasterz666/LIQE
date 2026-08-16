@@ -94,7 +94,9 @@ def base_image_statistics(path):
     luminance = (array[..., 0] * .2126 + array[..., 1] * .7152
                  + array[..., 2] * .0722)
     maximum, minimum = array.max(axis=2), array.min(axis=2)
-    saturation = np.where(maximum > 0, (maximum - minimum) / maximum, 0)
+    saturation = np.divide(
+        maximum - minimum, maximum, out=np.zeros_like(maximum),
+        where=maximum > 0)
     return {
         'brightness': float(luminance.mean()),
         'contrast': float(luminance.std()),
@@ -397,6 +399,8 @@ def collect_pair(models, loader, device, shared_visual=False):
                 a1 = diagnostic_forward(models['a1'], images, coords, 'dehaze')
             for key, output in (('b1', b1), ('a1', a1)):
                 for field, value in output.items():
+                    if value is None:
+                        continue
                     containers[key][field].append(value.detach().float().cpu().numpy())
     return containers
 
