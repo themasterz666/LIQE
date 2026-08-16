@@ -335,6 +335,8 @@ def train(args):
                 for key in ('alpha_mu', 'alpha_sigma', 'alpha_edge')},
         }
         history.append(record)
+        # Persist selection evidence before serializing the large optimizer state.
+        write_json(output / 'history.json', history)
         if np.isfinite(val_srocc) and val_srocc > best:
             best = val_srocc
             best_epoch = epoch
@@ -345,9 +347,8 @@ def train(args):
             torch.save(checkpoint_payload(
                 model, optimizer, scheduler, epoch, best, args), output / 'best.pt')
             frame.to_csv(output / 'val_predictions_best.csv', index=False)
-        torch.save(checkpoint_payload(
-            model, optimizer, scheduler, epoch, best, args), output / 'last.pt')
-        write_json(output / 'history.json', history)
+    torch.save(checkpoint_payload(
+        model, optimizer, scheduler, args.epochs - 1, best, args), output / 'last.pt')
     if best_epoch is None:
         raise RuntimeError('No finite validation SROCC was observed')
     final_state_hash = state_hash(model.artifact_calibrator.state_dict())
