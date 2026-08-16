@@ -293,6 +293,9 @@ def train(args):
         start_epoch, best = restore_training_state(
             args.resume, model, optimizer, scheduler, device)
     history = []
+    best_epoch = None
+    best_stats = None
+    best_alpha = None
     for epoch in range(start_epoch, args.epochs):
         model.train()
         losses = []
@@ -334,15 +337,19 @@ def train(args):
         history.append(record)
         if np.isfinite(val_srocc) and val_srocc > best:
             best = val_srocc
+            best_epoch = epoch
+            best_stats = stats
+            best_alpha = {
+                key: float(getattr(model, key).detach())
+                for key in ('alpha_mu', 'alpha_sigma', 'alpha_edge')}
             torch.save(checkpoint_payload(
                 model, optimizer, scheduler, epoch, best, args), output / 'best.pt')
             frame.to_csv(output / 'val_predictions_best.csv', index=False)
         torch.save(checkpoint_payload(
             model, optimizer, scheduler, epoch, best, args), output / 'last.pt')
-    write_json(output / 'history.json', history)
-    best_payload = torch.load(output / 'best.pt', map_location='cpu', weights_only=False)
-    best_stats = next(item['val_statistics'] for item in history
-                      if item['epoch'] == best_payload['epoch'])
+        write_json(output / 'history.json', history)
+    if best_epoch is None:
+        raise RuntimeError('No finite validation SROCC was observed')
     final_state_hash = state_hash(model.artifact_calibrator.state_dict())
     test_named_files = sorted(str(path) for path in output.rglob('*')
                               if path.is_file() and 'test' in path.name.lower())
@@ -363,14 +370,13 @@ def train(args):
         'final_calibrator_state_hash': final_state_hash,
         'c0b_initial_state_equal_to_loaded': initial_loaded_equal,
         'history': history,
-        'best_epoch': int(best_payload['epoch']),
+        'best_epoch': int(best_epoch),
         'best_val_raw_srocc': float(best),
         'best_checkpoint': str((output / 'best.pt').resolve()),
         'best_checkpoint_sha256': sha256(output / 'best.pt'),
         'best_val_statistics': best_stats,
         'loss_weights': config['loss_protocol'],
-        'alpha': {key: float(best_payload['model_state_dict'][key])
-                  for key in ('alpha_mu', 'alpha_sigma', 'alpha_edge')},
+        'alpha': best_alpha,
         'environment': environment_record(device),
         'git_commit': subprocess.run(
             ['git', 'rev-parse', 'HEAD'], check=True,
